@@ -1277,7 +1277,7 @@ async function becomingAdminVoid(codeId){
  }catch(e){if(out)out.textContent='Unable to void the code. Please verify before trying again.'}
 }
 
-async async function becomingSubmitScholarshipApplication(){
+async function becomingSubmitScholarshipApplication(){
  const input=el('becoming-scholarship-name'),out=el('becoming-scholarship-application-result');
  if(!input||!out||!activeUser)return;
  const name=input.value.trim();
@@ -1318,7 +1318,7 @@ async function becomingAdminScholarshipApplications(){
   out.innerHTML=a.length?a.map(x=>'<div class="entry"><strong>'+escapeHtml(String(x.display_name||''))+'</strong><p>'+escapeHtml(String(x.status||''))+'</p><small>'+escapeHtml(String(x.created_at||''))+'</small></div>').join(''):'<p class="muted">No scholarship applications yet.</p>';
  }catch(e){if(out.isConnected)out.textContent='Could not load scholarship applications.';}
 }
-function redeemScholarshipCode(){
+async function redeemScholarshipCode(){
  const field=el("becoming-scholarship-code"),status=el("becoming-scholarship-result");
  if(!field||!status)return;
  if(!activeUser){status.textContent="Please sign in first.";return}
