@@ -1,0 +1,8 @@
+{
+  "appId": "io.becoming.recovery.phoenixtest",
+  "appName": "Becoming Test",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
