@@ -1,0 +1,21 @@
+{
+  "name": "becoming-mobile-phoenix-test",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Isolated mobile beta project; never deploy as production",
+  "scripts": {
+    "prepare:web": "node scripts/prepare-web.mjs",
+    "check:test": "node scripts/check-test-config.mjs",
+    "cap:add:android": "npm run prepare:web && npx cap add android",
+    "cap:add:ios": "npm run prepare:web && npx cap add ios",
+    "cap:sync": "npm run prepare:web && npx cap sync"
+  },
+  "dependencies": {
+    "@capacitor/core": "8.6.0",
+    "@capacitor/android": "8.6.0",
+    "@capacitor/ios": "8.6.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.6.0"
+  }
+}
