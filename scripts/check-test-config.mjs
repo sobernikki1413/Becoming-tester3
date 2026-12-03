@@ -1,0 +1,15 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const html = fs.readFileSync('index.html', 'utf8');
+const config = JSON.parse(fs.readFileSync('capacitor.config.json', 'utf8'));
+const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+assert.match(html, /https:\/\/aqoaugennciniiwyduxd\.supabase\.co/, 'Phoenix Test backend must be configured');
+assert.doesNotMatch(html, /ojdzrlcsmzuhtnnfbtlm|sb_publishable_X1s-4QeZ325imP38Xs1PWg_Vtvdd_hu/, 'Production backend MUST NOT be packaged');
+assert.match(html, /age_13_confirmed:true/, '13+ confirmation must accompany test signup');
+assert.match(html, /id="auth-username"/, 'Test signup must request a display name');
+assert.match(html, /auth-age-confirm/, 'Test signup must request age confirmation');
+assert.equal(config.webDir, 'www');
+assert.match(config.appName, /Test/, 'This package must be labelled Test');
+for (const name of ['@capacitor/core','@capacitor/android','@capacitor/ios']) assert.equal(pkg.dependencies[name], pkg.devDependencies?.['@capacitor/cli'] ?? pkg.dependencies['@capacitor/core']);
+console.log('PASS: Phoenix Test backend, registration guards, and Capacitor configuration.');
+console.log('NOTE: These are static checks only. Email sign-up and native device functionality remain untested.');
