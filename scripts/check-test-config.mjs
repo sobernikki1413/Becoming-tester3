@@ -36,6 +36,9 @@ assert.match(html, /<h3>Explore & Connect<\/h3>/, 'Explore and Connect must have
 assert.match(html, /function openLibrary\(type\)/, 'Explore recovery guides must open');
 assert.ok(html.includes('Short readings for your own pace'), 'Explore recovery guides must have usable content');
 assert.ok(html.includes('Peer community rooms and meetings are planned'), 'Unavailable community must be disclosed');
+assert.doesNotMatch(html, /onclick="becomingAdminManualCheck\(\)">Check administrator access/, 'Never expose admin access probing in member-facing Membership');
+assert.match(html, /becomingScholarshipAdmin\?becomingPaymentAdminPanel\(\)\+becomingAdminPanel\(\):''/, 'Admin panel must remain conditionally rendered');
+assert.match(html, /supabaseClient\.rpc\('becoming_admin_summary'\)/, 'Admin role must use a server RPC authorization check');
 assert.equal(config.webDir, 'www');
 assert.match(config.appName, /Test/, 'This package must be labelled Test');
 for (const name of ['@capacitor/core','@capacitor/android','@capacitor/ios']) assert.equal(pkg.dependencies[name], pkg.devDependencies?.['@capacitor/cli'] ?? pkg.dependencies['@capacitor/core']);
