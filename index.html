@@ -1375,7 +1375,64 @@ function authScreen(mode='login',message=''){
   document.querySelector('.app').style.display='none';document.querySelector('.bottom').style.display='none';authPanel.style.display='block';
   const register=mode==='signup',reset=mode==='reset';
   authPanel.innerHTML=`<div class="auth-card"><div class="auth-kicker">🌊 Becoming · TEST VERSION</div><p role="note" style="font-weight:600">Private test copy: use fictional data only. Do not make real payments or donations.</p><h1>${reset?'Reset password':register?'Create your account':'Welcome back'}</h1><p>Your Spending Recovery Companion</p><p class="auth-sub">${reset?'Choose a new password.':register?'A gentle space to begin again.':'Your journey, your pace.'}</p><button type="button" class="guest-help-start" id="guest-help-login-button" onclick="becomingOpenGuestHelp()">♡ Help Me Now — no sign-in needed</button><form id="auth-form">${register?'<label for="auth-username">Display name (3–24 letters, numbers or underscores)</label><input id="auth-username" type="text" minlength="3" maxlength="24" pattern="[a-zA-Z0-9_]{3,24}" autocomplete="nickname" required>':''}<label for="auth-email">Email</label><input id="auth-email" type="email" autocomplete="email" required ${reset?'disabled':''}><label for="auth-password">${reset?'New password':'Password'}</label><input id="auth-password" type="password" minlength="8" autocomplete="${register||reset?'new-password':'current-password'}" required><button type="button" class="btn alt" style="width:auto;margin-top:8px;padding:9px 13px" aria-pressed="false" onclick="const p=document.getElementById('auth-password');const show=p.type==='password';p.type=show?'text':'password';this.textContent=show?'Hide password':'Show password';this.setAttribute('aria-pressed',String(show))">Show password</button>${register?'<label class="auth-age-check" style="display:flex;align-items:flex-start;gap:10px;margin:14px 0"><input id="auth-age-confirm" type="checkbox" required style="width:auto;margin-top:4px"><span>I confirm I am at least 13 years old.</span></label>':''}<button class="btn" type="submit">${reset?'Save new password':register?'Sign up':'Log in'}</button></form><p id="auth-status" role="status">${escapeHtml(message)}</p><div class="auth-links">${reset?'<button type="button" onclick="authScreen(\'login\')">Back to sign in</button>':`<button onclick="authScreen('${register?'login':'signup'}')">${register?'Already have an account? Log in':'Create an account'}</button>`}${!reset?'<button onclick="sendReset()">Forgot password?</button><button onclick="showPublicCreator()">Meet the creator</button>':''}</div><p class="auth-note">Email confirmation is required. Your saved entries sync with your private account when connected. Keep a backup of previous browser-only entries.</p><div class="card" style="margin:18px 0;text-align:center"><h3>Help Bring Becoming to Life</h3><p>Becoming is currently a website, and I'm working toward turning it into a mobile app so more people can carry this recovery support with them. Fundraising is disabled in this test build. Please do not send money based on this preview.</p><p><strong>Our first fundraising goal: $600</strong></p><div class="becoming-fundraising-wave" role="img" aria-label="Mobile app fundraising: $50 donated toward $600, 8.3 percent funded"><div class="becoming-wave-water" aria-hidden="true"><svg viewBox="0 0 320 52" preserveAspectRatio="none"><path d="M0 18 Q20 2 40 18 T80 18 T120 18 T160 18 T200 18 T240 18 T280 18 T320 18 V52 H0 Z" fill="#3a9cb5"/><path d="M0 18 Q20 2 40 18 T80 18 T120 18 T160 18 T200 18 T240 18 T280 18 T320 18" fill="none" stroke="#c8f3f8" stroke-width="3"/></svg></div><div class="becoming-wave-label"><strong>$50 of $600 raised</strong><span>8.3% funded</span></div></div><p class="muted" style="font-size:13px">Fundraising progress is updated manually when donations are confirmed. Membership payments are separate from donations.</p><p><span class="btn alt" role="note">Donations disabled in test build</span></p><p class="muted" style="font-size:13px">No payments or donations are accepted in this test build.</p></div></div>`;
-  document.getElementById('auth-form').addEventListener('submit',async event=>{event.preventDefault();const email=document.getElementById('auth-email').value.trim(),password=document.getElementById('auth-password').value;authMessage('Please wait…');try{let result;if(reset){if(!becomingPasswordRecoveryActive){authMessage('Open the newest password reset link from your email before changing your password.');return}result=await supabaseClient.auth.updateUser({password})}else if(register){const username=document.getElementById('auth-username').value.trim().toLowerCase();const ageConfirmed=document.getElementById('auth-age-confirm').checked;if(!/^[a-z0-9_]{3,24}$/.test(username)||!ageConfirmed){authMessage('Choose a valid display name and confirm you are at least 13.');return}result=await supabaseClient.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname,data:{username,age_13_confirmed:true}}})}else{result=await supabaseClient.auth.signInWithPassword({email,password})}if(result.error)throw result.error;if(reset){becomingPasswordRecoveryActive=false;authMessage('Password updated. For privacy, sign out and then sign in again with your new password.');try{const signedOut=await supabaseClient.auth.signOut();if(signedOut.error)throw signedOut.error;authScreen('login','Password updated. Sign in with your new password.')}catch(e){authMessage('Password updated, but automatic sign-out could not finish. Please close this tab and sign in again on a trusted device.')}return}if(register){authMessage('Check your email for the confirmation link, then return to log in.');return}if(result.data?.user&&!activeUser){if(!becomingRequireConfirmedEmail(result.data.user))showApp(result.data.user)}}catch(e){authMessage(e.message||'Unable to continue. Please try again.')}});
+  document.getElementById('auth-form').addEventListener('submit',async event=>{
+ event.preventDefault();
+ const form=event.currentTarget;
+ if(form.dataset.submitting==='true')return;
+ const emailField=form.querySelector('#auth-email');
+ const passwordField=form.querySelector('#auth-password');
+ const email=emailField?.value.trim()||'',password=passwordField?.value||'';
+ const submitButton=form.querySelector('button[type="submit"]');
+ const isCurrent=()=>form.isConnected&&document.getElementById('auth-form')===form;
+ const message=text=>{if(isCurrent())authMessage(text)};
+ if(!supabaseClient){message('Account services are unavailable. Check your connection and try again.');return}
+ if(!reset&&!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)){message('Enter a valid email address.');return}
+ if(password.length<8){message('Your password must be at least 8 characters.');return}
+ form.dataset.submitting='true';
+ if(submitButton)submitButton.disabled=true;
+ message('Checking your account securely…');
+ try{
+  let result;
+  if(reset){
+   if(!becomingPasswordRecoveryActive){message('Open the newest reset link from your email first.');return}
+   result=await supabaseClient.auth.updateUser({password});
+  }else if(register){
+   const username=form.querySelector('#auth-username')?.value.trim().toLowerCase()||'';
+   const ageConfirmed=Boolean(form.querySelector('#auth-age-confirm')?.checked);
+   if(!/^[a-z0-9_]{3,24}$/.test(username)||!ageConfirmed){message('Use 3–24 letters, numbers or underscores for your display name and confirm you are at least 13.');return}
+   result=await supabaseClient.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname,data:{username,age_13_confirmed:true}}});
+  }else result=await supabaseClient.auth.signInWithPassword({email,password});
+  if(result.error)throw result.error;
+  if(!isCurrent())return;
+  if(reset){
+   becomingPasswordRecoveryActive=false;
+   message('Password updated. Signing out for privacy…');
+   const signedOut=await supabaseClient.auth.signOut();
+   if(signedOut.error)throw signedOut.error;
+   if(isCurrent())authScreen('login','Password updated. Sign in with your new password.');
+   return;
+  }
+  if(register){
+   if(!result.data?.user){message('Sign-up could not be confirmed. Please try again without creating a second account.');return}
+   message('If this email can be registered, check your inbox and junk folder for a confirmation link. Return to sign in after confirming.');
+   if(passwordField)passwordField.value='';
+   return;
+  }
+  if(result.data?.user){if(!becomingRequireConfirmedEmail(result.data.user))showApp(result.data.user)}
+  else message('Sign-in could not be completed. Try again.');
+ }catch(e){
+  const code=String(e?.code||'').toLowerCase();
+  if(!isCurrent())return;
+  if(code==='over_email_send_rate_limit'||code==='over_request_rate_limit'||Number(e?.status)===429)message('Too many attempts. Please try again later.');
+  else if(code==='invalid_credentials')message('Email or password not recognized. Check your details and try again.');
+  else if(code==='email_not_confirmed')message('Confirm your email using the link we sent before signing in.');
+  else if(reset)message('Password reset could not be completed. Request a new reset link if this one has expired.');
+  else if(register)message('Sign-up could not be completed. Check your details or try again later.');
+  else message('Sign-in could not be completed. Please check your connection and try again.');
+ }finally{
+  if(isCurrent()){form.dataset.submitting='false';if(submitButton)submitButton.disabled=false}
+ }
+});
 }
 
 
