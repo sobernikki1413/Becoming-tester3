@@ -21,6 +21,12 @@ assert.match(html,/const becomingMembershipMutationsEnabled=false/,'Test payment
 assert.match(sql,/security invoker/);
 assert.match(sql,/enable row level security/);
 assert.match(sql,/becoming_has_premium_access\(\)/);
+assert.match(sql,/create or replace function public\.becoming_has_premium_access\(\)/);
+assert.match(sql,/m\.user_id = \(select auth\.uid\(\)\)/);
+assert.match(sql,/m\.trial_ends_at > now\(\)/);
+assert.match(sql,/m\.premium_until > now\(\)/);
+assert.match(sql,/revoke all on function public\.becoming_has_premium_access\(\) from public, anon, authenticated/);
+assert.match(sql,/grant execute on function public\.becoming_has_premium_access\(\) to authenticated/);
 assert.match(sql,/revoke all on function public\.becoming_read_member_prayer\(integer\) from public, anon, authenticated/);
 assert.match(sql,/grant execute on function public\.becoming_read_member_prayer\(integer\) to authenticated/);
 for(const id of free)assert.match(sql,new RegExp('not in \\(3,5,7,11,40\\)'));
