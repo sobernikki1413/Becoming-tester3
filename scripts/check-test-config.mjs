@@ -32,5 +32,14 @@ assert.equal(pkg.overrides?.tar, '8.1.3', 'Patched tar override must remain enab
 assert.equal(config.webDir, 'www');
 assert.match(config.appName, /Test/, 'This package must be labelled Test');
 for (const name of ['@capacitor/core','@capacitor/android','@capacitor/ios']) assert.equal(pkg.dependencies[name], pkg.devDependencies?.['@capacitor/cli'] ?? pkg.dependencies['@capacitor/core']);
+// Guard the QA repairs; these are source checks, not browser tests.
+assert.doesNotMatch(html,/display:grid!important;grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/,'Mobile navigation must respect inline hidden state');
+assert.match(html,/function becomingConfirmLeaveWriting\(/,'Unsaved writing navigation guard required');
+assert.match(html,/const becomingMembershipMutationsEnabled=false;/,'Test trial and cancellation must remain disabled');
+assert.match(html,/data-guest-inert/,'Guest support must isolate background controls');
+assert.match(html,/for="becoming-backup-restore"/,'Restore picker must have a label');
+assert.match(html,/for="gratitude"/,'Gratitude must have a label');
+assert.ok(html.includes("['history','▤ My Days']"),'Approved My Days tab required');
+assert.match(html,/#screen #letterText\{min-height:340px!important\}/,'Long-form letter editor required');
 console.log('PASS: Phoenix Test backend, registration guards, and Capacitor configuration.');
 console.log('NOTE: These are static checks only. Email sign-up and native device functionality remain untested.');
