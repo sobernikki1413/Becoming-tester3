@@ -10,7 +10,8 @@
     "cap:add:ios": "npm run prepare:web && npx cap add ios",
     "cap:sync": "npm run prepare:web && npx cap sync",
     "test:smoke": "node scripts/smoke-test.mjs",
-    "test:preflight": "npm run check:test && npm run test:smoke"
+    "test:preflight": "npm run check:test && npm run test:smoke && npm run prepare:web && npm run check:bundle",
+    "check:bundle": "node scripts/check-prepared-bundle.mjs"
   },
   "dependencies": {
     "@capacitor/core": "8.6.0",
