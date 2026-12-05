@@ -2015,6 +2015,38 @@ function becomingRecoveryLinkDetected(){
  const query=new URLSearchParams(location.search);
  return hash.get('type')==='recovery'||query.get('type')==='recovery';
 }
+function becomingSessionNeedsReverification(error){
+ // Supabase/GoTrue access denials are different from temporary offline failures.
+ const status=Number(error?.status||0);
+ const code=String(error?.code||'').toLowerCase();
+ return status===401||status===403||['invalid_jwt','session_not_found','session_expired','user_not_found','refresh_token_not_found','refresh_token_already_used'].includes(code);
+}
+let becomingSessionRecheckInFlight=false;
+async function becomingRecheckSession(){
+ if(becomingSessionRecheckInFlight||!activeUser||!cloudReady||becomingLocallyLocked||becomingPasswordRecoveryActive||!navigator.onLine||!supabaseClient)return;
+ const accountId=activeUser.id,epoch=cloudEpoch;
+ becomingSessionRecheckInFlight=true;
+ try{
+  const {data,error}=await supabaseClient.auth.getUser();
+  if(epoch!==cloudEpoch||activeUser?.id!==accountId)return;
+  if(error){
+   if(becomingSessionNeedsReverification(error)){
+    becomingLockPrivateScreen();
+    becomingLockStatus('Your login needs to be verified again. Private records are hidden. Please sign in on this device.');
+   }
+   return;
+  }
+  if(!data?.user||data.user.id!==accountId||!becomingEmailVerified(data.user)){
+   becomingLockPrivateScreen();
+   becomingLockStatus('Your account session could not be verified. Private information is hidden until you sign in again.');
+  }
+ }catch(e){
+  // A connection outage must not destroy locally pending records.
+  console.warn('Session recheck unavailable; local records were not modified');
+ }finally{becomingSessionRecheckInFlight=false}
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')becomingRecheckSession()});
+window.addEventListener('focus',becomingRecheckSession);
 async function initAuth(){
  authScreen('login','Connecting securely…');
  try{
@@ -2037,7 +2069,25 @@ async function initAuth(){
     return;
    }
    if(becomingPasswordRecoveryActive||recoveryLink)return;
-   if(event==='SIGNED_IN'&&session?.user&&(!activeUser||activeUser.id!==session.user.id)){if(!becomingRequireConfirmedEmail(session.user))showApp(session.user)};
+   if(event==='SIGNED_IN'&&session?.user){
+    if(activeUser&&activeUser.id!==session.user.id){
+     // A different authenticated identity must never inherit a prior session's UI.
+     becomingClearAccountView();
+    }
+    if(!activeUser&&!becomingRequireConfirmedEmail(session.user))showApp(session.user);
+    return;
+   }
+   if(event==='TOKEN_REFRESHED'&&activeUser&&session?.user?.id!==activeUser.id){
+    // Do not continue exposing old records after a session identity mismatch.
+    becomingLockPrivateScreen();
+    becomingLockStatus('Your account session changed. Private information is hidden. Sign out and sign in again.');
+    return;
+   }
+   if(event==='USER_UPDATED'&&activeUser&&session?.user&&!becomingEmailVerified(session.user)){
+    becomingLockPrivateScreen();
+    becomingLockStatus('Your email needs verification. Private information is hidden until your account can be confirmed.');
+    return;
+   }
   });
   const {data,error}=await supabaseClient.auth.getSession();
   if(error)throw error;
