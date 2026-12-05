@@ -31,6 +31,26 @@ for(const [i,m] of [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
  .filter(([,attrs])=>!/\bsrc\s*=/.test(attrs)).entries()){
  new vm.Script(m[2],{filename:'prepared-inline-'+(i+1)});
 }
+// Exercise the actual backup helpers using synthetic records only.
+const {webcrypto}=await import('node:crypto');
+const helpers=['becomingBackupKey','becomingEncryptBackup','becomingDecryptBackup'].map(name=>{
+ const line=html.split('\n').find(line=>line.includes('async function '+name+'('));
+ assert.ok(line,'Missing backup helper '+name);
+ return line.slice(line.indexOf('async function '+name+'('));
+}).join('\n');
+const ctx=vm.createContext({crypto:webcrypto,TextEncoder,TextDecoder,Uint8Array});
+vm.runInContext(helpers,ctx);
+const fixture={account:'synthetic-account',data:{reflections:[{text:'Synthetic QA record'}]}};
+const password='synthetic-test-password';
+const encrypted=await ctx.becomingEncryptBackup(fixture,password);
+assert.equal(JSON.stringify(encrypted).includes('Synthetic QA record'),false);
+assert.equal(JSON.stringify(await ctx.becomingDecryptBackup(encrypted,password)),JSON.stringify(fixture));
+await assert.rejects(()=>ctx.becomingDecryptBackup(encrypted,'incorrect-password'));
+const tampered=JSON.parse(JSON.stringify(encrypted));tampered.ciphertext[0]^=1;
+await assert.rejects(()=>ctx.becomingDecryptBackup(tampered,password));
+const second=await ctx.becomingEncryptBackup(fixture,password);
+assert.notDeepEqual(Array.from(encrypted.salt),Array.from(second.salt));
+console.log('PASS: synthetic encrypted backup round trip, wrong password, tampering and randomized salt.');
 const config=JSON.parse(fs.readFileSync('capacitor.config.json','utf8'));
 assert.equal(config.webDir,dir);
 assert.match(config.appName,/Test/);
