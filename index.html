@@ -1184,6 +1184,7 @@ function mergedRecords(current,imported){
 function importBackup(input){
  const file=input.files?.[0];if(!file)return;
  const finish=()=>{input.value=''};
+ if(file.size>20*1024*1024){alert('This backup exceeds the 20 MB safety limit. Nothing was restored.');finish();return;}
  if(!activeUser||!cloudReady||becomingLocallyLocked){alert('Unlock your account and finish loading before restoring a backup.');finish();return}
  if(cloudPending.size||cloudSaving.size||cloudFailed.size||cloudBlocked.size){
   alert('Restore is paused because your account has syncing, failed, or conflicting changes. Resolve those first to avoid losing work. Nothing changed.');
@@ -1198,7 +1199,7 @@ function importBackup(input){
    data=JSON.parse(reader.result);
    if(data.type!=='soft-landing-preview'||![1,2].includes(data.version)||!data.data||typeof data.data!=='object'||Array.isArray(data.data)||!['checkins','reflections','goals','wins','plans'].every(k=>Array.isArray(data.data[k]))||keys.some(k=>data.data[k]!==undefined&&!Array.isArray(data.data[k])))throw Error('Unsupported backup');
   }catch(e){alert('This is not a valid Becoming preview backup. Nothing changed.');finish();return}
-  if(data.account&&data.account!==accountId){alert('This backup belongs to a different account. For privacy and safety, restore was blocked. Nothing changed.');finish();return}
+  if(!data.account||data.account!==accountId){alert('This backup has no verified matching account identifier. For privacy and safety, restore was blocked. Nothing changed.');finish();return}
   const present=keys.filter(k=>Object.prototype.hasOwnProperty.call(data.data,k));
   const missing=keys.filter(k=>!Object.prototype.hasOwnProperty.call(data.data,k));
   const summary=present.map(k=>k+': '+data.data[k].length+' entries').join('\\n')||'No sections';
