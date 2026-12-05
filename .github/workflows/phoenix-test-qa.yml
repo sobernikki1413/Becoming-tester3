@@ -1,0 +1,34 @@
+name: Becoming Phoenix Test QA
+on:
+  push:
+    branches:
+      - mobile-phoenix-test-20261203
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: becoming-phoenix-qa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  prayer-and-preflight:
+    if: github.ref == 'refs/heads/mobile-phoenix-test-20261203'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out test branch
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install locked dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Run non-network test preflight
+        run: npm run test:preflight
+
+# This workflow intentionally has no deploy, database, auth, payment, or write steps.
