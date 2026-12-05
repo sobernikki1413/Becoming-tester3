@@ -21,7 +21,7 @@ for (const route of ["'home'","'spending'","'mental'","'reflect'","'growth'","'h
  assert.ok(html.includes(route), 'Missing navigation route '+route);
 }
 assert.match(html, /overflow-x:auto!important/, 'Mobile navigation must scroll rather than hide sections');
-assert.ok(html.includes('onclick="nav(\\'spending\\')"'), 'Spending must remain reachable from Home');
+assert.ok(html.includes("onclick=\"nav('spending')\""), 'Spending must remain reachable from Home');
 assert.match(html, /min-height:48px/, 'Touch targets must be at least 48px high');
 assert.match(html, /#screen textarea\{[\s\S]*?min-height:240px!important/, 'Large accessible writing areas required');
 assert.equal(html.includes('Planned prices: $6.99/month or $59.99/year'),false,'Retired monthly price must not be presented');
