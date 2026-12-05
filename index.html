@@ -1169,11 +1169,16 @@ function openLibrary(type){el('library').innerHTML=resources[type].map(([title,d
 function addFavorite(type,i){let a=store('favorites'),title=resources[type][i][0];if(!a.some(x=>x.title===title))a.unshift({title,description:resources[type][i][1]});if(put('favorites',a))el('favorites').innerHTML=favoriteList()}
 function favoriteList(){return store('favorites').map((x,i)=>`<div class="entry"><strong>${escapeHtml(x.title)}</strong><p>${escapeHtml(x.description)}</p>${b('Edit',`editRecord('favorites',${i})`,'alt')} ${b('Remove',`removeFavorite(${i})`,'alt')}</div>`).join('')||'<p>No favorites yet.</p>'}
 function removeFavorite(i){let a=store('favorites');a.splice(i,1);if(put('favorites',a))render()}
-const keys=['checkins','reflections','goals','wins','plans','gratitudes','journeys','personalTokens','favorites','copingTools','urgeLetters','buyDecisions','overview_week','overview_month','overview_year'];function exportBackup(){
+const keys=['checkins','reflections','goals','wins','plans','gratitudes','journeys','personalTokens','favorites','copingTools','urgeLetters','buyDecisions','overview_week','overview_month','overview_year'];async function becomingBackupKey(password,salt){const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function becomingEncryptBackup(obj,password){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));const key=await becomingBackupKey(password,salt);const encrypted=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(obj)));return {type:'becoming-encrypted-backup',version:1,salt:Array.from(salt),iv:Array.from(iv),ciphertext:Array.from(new Uint8Array(encrypted))}}
+async function becomingDecryptBackup(obj,password){if(obj.version!==1||!Array.isArray(obj.salt)||obj.salt.length!==16||!Array.isArray(obj.iv)||obj.iv.length!==12||!Array.isArray(obj.ciphertext)||obj.ciphertext.length<16||![obj.salt,obj.iv,obj.ciphertext].every(a=>a.every(n=>Number.isInteger(n)&&n>=0&&n<=255)))throw Error('Invalid encrypted backup');const key=await becomingBackupKey(password,new Uint8Array(obj.salt));const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(obj.iv)},key,new Uint8Array(obj.ciphertext));return JSON.parse(new TextDecoder().decode(plain))}
+async function exportBackup(){
  if(!activeUser||!cloudReady||becomingLocallyLocked){alert('Sign in and unlock your account before exporting your private records.');return}
- if(!confirm('This backup contains sensitive recovery information in an UNENCRYPTED JSON file, including journals and spending records. Anyone with access to the file could read it. Save it in a private, protected location. Continue downloading?'))return;
+ if(!globalThis.crypto?.subtle){alert('Encrypted backup is unavailable in this environment. No backup was downloaded.');return}
+ const password=prompt('Choose a backup password of at least 12 characters. If lost, your backup cannot be recovered.');if(password===null)return;if(password.length<12){alert('Choose a password of at least 12 characters.');return}if(prompt('Confirm your backup password')!==password){alert('Passwords did not match.');return}
  const obj={type:'soft-landing-preview',version:2,date:new Date().toISOString(),account:activeUser.id,unsyncedSections:[...cloudPending.keys()],data:Object.fromEntries(keys.map(k=>[k,store(k)]))};
- const blob=new Blob([JSON.stringify(obj,null,2)],{type:'application/json'}),a=document.createElement('a');
+ let encrypted;try{encrypted=await becomingEncryptBackup(obj,password)}catch(e){alert('Backup encryption failed. Nothing was downloaded.');return}if(activeUser?.id!==obj.account||becomingLocallyLocked)return;
+ const blob=new Blob([JSON.stringify(encrypted)],{type:'application/json'}),a=document.createElement('a');
  a.href=URL.createObjectURL(blob);a.download='becoming-private-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
 function mergedRecords(current,imported){
@@ -1192,11 +1197,13 @@ function importBackup(input){
  }
  const accountId=activeUser.id,epoch=cloudEpoch;
  const reader=new FileReader();
- reader.onload=()=>{
+ reader.onload=async()=>{
   if(activeUser?.id!==accountId||cloudEpoch!==epoch||!cloudReady||becomingLocallyLocked){alert('Your account session changed. Restore was cancelled without changes.');finish();return}
   let data;
   try{
    data=JSON.parse(reader.result);
+   if(data.type==='becoming-encrypted-backup'){const password=prompt('Enter your backup password');if(password===null){finish();return}data=await becomingDecryptBackup(data,password)}
+   if(activeUser?.id!==accountId||cloudEpoch!==epoch||!cloudReady||becomingLocallyLocked||cloudPending.size||cloudSaving.size||cloudFailed.size||cloudBlocked.size){alert('Account or sync state changed. Restore cancelled.');finish();return}
    if(data.type!=='soft-landing-preview'||![1,2].includes(data.version)||!data.data||typeof data.data!=='object'||Array.isArray(data.data)||!['checkins','reflections','goals','wins','plans'].every(k=>Array.isArray(data.data[k]))||keys.some(k=>data.data[k]!==undefined&&!Array.isArray(data.data[k])))throw Error('Unsupported backup');
   }catch(e){alert('This is not a valid Becoming preview backup. Nothing changed.');finish();return}
   if(!data.account||data.account!==accountId){alert('This backup has no verified matching account identifier. For privacy and safety, restore was blocked. Nothing changed.');finish();return}
