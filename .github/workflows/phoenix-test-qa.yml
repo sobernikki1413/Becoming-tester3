@@ -26,9 +26,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Install locked dependencies
-        run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: Run non-network test preflight
+      - name: Run Node-only test preflight (no install, secrets, or network calls)
         run: npm run test:preflight
 
 # This workflow intentionally has no deploy, database, auth, payment, or write steps.
