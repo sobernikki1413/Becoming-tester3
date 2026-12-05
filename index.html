@@ -1862,6 +1862,12 @@ render=function(){
     }catch(e){console.warn('Quick Start preference unavailable',e)}
   }
 };
+// Public browser app-shell cache: offline return visits only, never account records.
+if('serviceWorker' in navigator && location.protocol==='https:' && location.hostname!=='localhost'){
+ window.addEventListener('load',()=>{
+   navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(e=>console.warn('Optional offline shell unavailable',e));
+ });
+}
 initAuth();
 
 </script></body></html>
