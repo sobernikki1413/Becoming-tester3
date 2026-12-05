@@ -1452,9 +1452,45 @@ let becomingPrayerSearch='',becomingPrayerCategory='all';
 function becomingPrayerLibrary(){
  const q=becomingPrayerSearch.toLocaleLowerCase();
  const filtered=becomingPrayerCatalog.filter(p=>(becomingPrayerCategory==='all'||p.category===becomingPrayerCategory)&&(!q||(p.title+' '+p.category).toLocaleLowerCase().includes(q)));
- return `<div class="hero prayer-library-hero"><p class="spending-overline">A QUIET PLACE FOR YOUR JOURNEY</p><h3>Prayers for the Journey</h3><p>54 prayer titles organized by need. Five newly written replacement prayers are available now. The other 49 replacement drafts are preserved separately while secure membership access is prepared. Prayer is optional for everyone.</p></div><div class="prayer-library-note" role="status"><strong>New replacement collection.</strong> Five prayers are ready to read for free. The remaining 49 drafts are preserved in a private manuscript and are not distributed in this public test build. These are newly written, not the lost original prayers.</div><div class="prayer-library-filters"><label for="prayer-search">Find a prayer by title or need</label><input id="prayer-search" type="search" placeholder="Search the collection…" value="${escapeHtml(becomingPrayerSearch)}" oninput="becomingPrayerSearch=this.value;refreshBecomingPrayerCatalog()"><label for="prayer-category">Browse by category</label><select id="prayer-category" onchange="becomingPrayerCategory=this.value;refreshBecomingPrayerCatalog()"><option value="all">All seven categories</option>${becomingPrayerCategories.map(group=>`<option value="${escapeHtml(group.name)}" ${becomingPrayerCategory===group.name?'selected':''}>${escapeHtml(group.name)}</option>`).join('')}</select></div><div id="prayer-catalog-results" aria-live="polite">${becomingPrayerResults(filtered)}</div><section class="prayer-collections"><div class="card"><h3>♡ My Favorite Prayer Titles</h3><p>Your saved prayer titles are kept in your account favorites. The five free prayers can also be opened here.</p><div id="prayer-favorites-list">${becomingPrayerFavoriteList()}</div></div><div class="card"><h3>My Personal Prayers</h3><p>Private prayers you've written in Faith & Spirituality can be reviewed and managed here. The approved premium creation and editing rules still need membership integration.</p><div>${becomingPersonalPrayerList()}</div></div></section><div class="card"><h3>Other ways to find support</h3><p>The five free replacement prayers are accessible from Help Me Now without an account. The remaining 49 require secure delivery and verified membership, trial, or scholarship access.</p>${b('Return to Wellness',"nav('mental')",'soft')}</div>`;
+ return `<div class="hero prayer-library-hero"><p class="spending-overline">A QUIET PLACE FOR YOUR JOURNEY</p><h3>Prayers for the Journey</h3><p>54 prayer titles organized by need. Five newly written replacement prayers are available now. The other 49 replacement drafts are preserved separately while secure membership access is prepared. Prayer is optional for everyone.</p></div><div class="prayer-library-note" role="status"><strong>New replacement collection.</strong> Five prayers are ready to read for free. The remaining 49 drafts are preserved separately; protected member reading is wired but will remain unavailable until the server has been configured. These are newly written, not the lost original prayers.</div><div class="prayer-library-filters"><label for="prayer-search">Find a prayer by title or need</label><input id="prayer-search" type="search" placeholder="Search the collection…" value="${escapeHtml(becomingPrayerSearch)}" oninput="becomingPrayerSearch=this.value;refreshBecomingPrayerCatalog()"><label for="prayer-category">Browse by category</label><select id="prayer-category" onchange="becomingPrayerCategory=this.value;refreshBecomingPrayerCatalog()"><option value="all">All seven categories</option>${becomingPrayerCategories.map(group=>`<option value="${escapeHtml(group.name)}" ${becomingPrayerCategory===group.name?'selected':''}>${escapeHtml(group.name)}</option>`).join('')}</select></div><div id="prayer-catalog-results" aria-live="polite">${becomingPrayerResults(filtered)}</div><section class="prayer-collections"><div class="card"><h3>♡ My Favorite Prayer Titles</h3><p>Your saved prayer titles are kept in your account favorites. The five free prayers can also be opened here.</p><div id="prayer-favorites-list">${becomingPrayerFavoriteList()}</div></div><div class="card"><h3>My Personal Prayers</h3><p>Private prayers you've written in Faith & Spirituality can be reviewed and managed here. The approved premium creation and editing rules still need membership integration.</p><div>${becomingPersonalPrayerList()}</div></div></section><div class="card"><h3>Other ways to find support</h3><p>The five free replacement prayers are accessible from Help Me Now without an account. The other 49 require the server-side member prayer library to be installed and the account's eligibility to be verified.</p>${b('Return to Wellness',"nav('mental')",'soft')}</div>`;
 }
-function becomingPrayerResults(filtered){return `<p class="prayer-count">${filtered.length} prayer title${filtered.length===1?'':'s'} found</p><div class="prayer-library-grid">${filtered.map(p=>{const saved=becomingPrayerIsFavorite(p.number);const available=p.free?window.becomingFreePrayerTexts?.[p.number]:null;return `<article class="prayer-list-card"><small>PRAYER ${p.number} · ${escapeHtml(p.category)}</small><h4>${escapeHtml(p.title)}</h4><span>${p.free?'Free prayer — available now':'Member prayer — awaiting secure delivery'}</span>${available?`<details class="prayer-reader"><summary>Read full prayer</summary><p style="white-space:pre-wrap;line-height:1.8">${escapeHtml(available)}</p></details>`:''}<button type="button" class="prayer-fav-btn" aria-pressed="${saved?'true':'false'}" onclick="becomingTogglePrayerFavorite(${p.number})">${saved?'♥ Saved to favorites':'♡ Save to my favorites'}</button></article>`}).join('')||'<p>No titles match your search. Try a different word.</p>'}</div>`;}
+function becomingPrayerResults(filtered){return `<p class="prayer-count">${filtered.length} prayer title${filtered.length===1?'':'s'} found</p><div class="prayer-library-grid">${filtered.map(p=>{const saved=becomingPrayerIsFavorite(p.number);const available=p.free?window.becomingFreePrayerTexts?.[p.number]:null;return `<article class="prayer-list-card"><small>PRAYER ${p.number} · ${escapeHtml(p.category)}</small><h4>${escapeHtml(p.title)}</h4><span>${p.free?'Free prayer — available now':'Member prayer — secure access required'}</span>${available?`<details class="prayer-reader"><summary>Read full prayer</summary><p style="white-space:pre-wrap;line-height:1.8">${escapeHtml(available)}</p></details>`:`<div class="prayer-member-reader"><button type="button" class="prayer-fav-btn" onclick="becomingReadMemberPrayer(${p.number})">Read member prayer</button><p id="becoming-member-prayer-${p.number}" role="status" aria-live="polite"></p></div>`}<button type="button" class="prayer-fav-btn" aria-pressed="${saved?'true':'false'}" onclick="becomingTogglePrayerFavorite(${p.number})">${saved?'♥ Saved to favorites':'♡ Save to my favorites'}</button></article>`}).join('')||'<p>No titles match your search. Try a different word.</p>'}</div>`;}
+
+
+/* Text is retrieved only after a server-side authorization check in the RPC.
+   Never cache premium bodies in localStorage, backups, source, or page state. */
+async function becomingReadMemberPrayer(number){
+ const n=Number(number);
+ if(!Number.isInteger(n)||n<1||n>54)return;
+ const prayer=becomingPrayerCatalog.find(p=>p.number===n);
+ if(!prayer||prayer.free)return;
+ const out=el('becoming-member-prayer-'+n);
+ if(!out||!out.isConnected)return;
+ if(!activeUser||!cloudReady||becomingLocallyLocked||!supabaseClient){
+  out.textContent='Sign in and unlock your private account to read member prayers.';
+  return;
+ }
+ const uid=activeUser.id,epoch=cloudEpoch;
+ out.textContent='Checking member access…';
+ try{
+  const {data,error}=await supabaseClient.rpc('becoming_read_member_prayer',{prayer_number:n});
+  if(activeUser?.id!==uid||cloudEpoch!==epoch||becomingLocallyLocked||page!=='prayers'||!out.isConnected)return;
+  if(error){
+   out.textContent=error.code==='PGRST202'
+    ?'The protected prayer library is not installed on this test server yet.'
+    :'This prayer could not be opened. Check membership access or try again later.';
+   return;
+  }
+  if(typeof data!=='string'||!data.trim()){
+   out.textContent='This prayer is not available for your account yet.';
+   return;
+  }
+  out.textContent=data;
+ }catch(e){
+  if(activeUser?.id===uid&&cloudEpoch===epoch&&!becomingLocallyLocked&&out.isConnected)
+   out.textContent='Unable to load this prayer right now. Please try again when connected.';
+ }
+}
 
 function becomingPrayerIsFavorite(number){return store('favorites').some(f=>f.prayerCatalogNumber===number)}
 function becomingTogglePrayerFavorite(number){
