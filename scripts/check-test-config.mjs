@@ -32,7 +32,11 @@ assert.equal(pkg.overrides?.tar, '8.1.3', 'Patched tar override must remain enab
 assert.match(html, /#screen \.token-grid,#screen \.token-grid\.anniversary-grid/, 'Keepsake grid must use collision-safe layout');
 assert.match(html, /grid-template-columns:minmax\(0,1fr\);gap:16px/, 'Keepsake cards must stack on phone screens');
 assert.ok(html.includes("querySelector('.more-layout')||el('screen')).insertAdjacentHTML('afterbegin'"), 'Meet Nikki must be first in More');
-assert.match(html, /<h3>Explore & Connect<\/h3>/, 'Explore and Connect must have a visible section');
+assert.match(html, /<h3>Saved & Connected<\/h3>/, 'More must retain saved resources and support links');
+assert.match(html, /<section class="wellness-learn-section" aria-labelledby="wellness-learn-heading">/, 'Learn & Explore must live under Wellness');
+assert.match(html, /Explore Faith & Spirituality/, 'Faith & Spirituality must remain reachable from Wellness');
+assert.match(html, /♡ Save to Favorites/, 'Wellness guides must offer working favorites action');
+assert.match(html, /<div id="favorites" aria-live="polite">/, 'Saved resources must remain accessible from More');
 assert.match(html, /function openLibrary\(type\)/, 'Explore recovery guides must open');
 assert.ok(html.includes('Short readings for your own pace'), 'Explore recovery guides must have usable content');
 assert.ok(html.includes('Peer community rooms and meetings are planned'), 'Unavailable community must be disclosed');
