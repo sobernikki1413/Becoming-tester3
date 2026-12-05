@@ -627,6 +627,45 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .wellness-bottom .btn{flex-shrink:0}
 @media(max-width:870px){.wellness-choices{grid-template-columns:1fr}.wellness-middle{grid-template-columns:1fr}}
 @media(max-width:650px){#screen .wellness-opening{min-height:275px;padding:30px 23px}.wellness-bottom{display:block;padding:22px}.wellness-bottom .btn{margin-top:18px;width:100%}.wellness-choice-card{padding:20px}.wellness-middle-actions{display:grid;grid-template-columns:1fr}.wellness-middle-actions .btn{width:100%}}
+
+/* Becoming visual overhaul: editorial recovery journal, growth and member entry. */
+#becoming-auth{min-height:100svh;padding:clamp(35px,7vw,80px) 18px;display:flex;justify-content:center;align-items:center;background:linear-gradient(90deg,#051a2fd9 0%,#08283ba9 65%,#342e51a1 100%),url('https://images.unsplash.com/photo-1563249289-473d2e2d11b9?auto=format&fit=crop&w=2400&q=85') center/cover fixed;color:#f8ece8}
+#becoming-auth .auth-card{width:min(100%,510px);max-width:510px;background:linear-gradient(150deg,#102f43f5,#1a4358ed 75%,#443b56f0);border:1px solid #b6c8c9a8;border-radius:27px;padding:clamp(25px,4vw,42px);box-shadow:0 24px 75px #001525bb;backdrop-filter:blur(15px)}
+#becoming-auth .auth-kicker{letter-spacing:.14em;text-transform:uppercase;font-size:12px;color:#f0bfd0}
+#becoming-auth h1{font:600 clamp(29px,4vw,40px)/1.15 Georgia,'Times New Roman',serif;letter-spacing:-.035em;color:#ffe8e5;margin:16px 0 11px}
+#becoming-auth p{color:#e2eaeb;line-height:1.6}
+#becoming-auth .auth-sub{color:#f7e0e2}
+#becoming-auth label{color:#e7f1ef;font-weight:700;margin-top:18px}
+#becoming-auth input{min-height:48px;background:#0b2a3e;border:1px solid #8fbac2;color:#fff8f0;border-radius:13px}
+#becoming-auth input:focus-visible{outline:3px solid #ffdda4;outline-offset:2px}
+#becoming-auth .btn{min-height:48px;background:linear-gradient(120deg,#1b728b,#408fa1);color:#fff;border:1px solid #a2d0d0;border-radius:13px;font-weight:800}
+#becoming-auth .auth-links{gap:8px 14px}
+#becoming-auth .auth-links button{color:#ffd9e2;font-weight:650}
+#becoming-auth [role=note]{padding:12px 14px;border-radius:12px;border:1px solid #90b1bb85;background:#0b2e41b5;font-size:13px}
+#screen .reflect-compose-grid>.card,#screen .reflect-history-column>.card,#screen .growth-layout .card{border-radius:22px!important}
+#screen .reflect-compose-grid .card{padding:clamp(21px,2.9vw,32px)}
+#screen .reflect-compose-grid textarea{min-height:180px;line-height:1.7;padding:16px;resize:vertical}
+#screen .reflect-compose-grid .chips{gap:10px;margin:12px 0 18px}
+#screen .reflect-compose-grid .chip{border:1px solid #8dbec9;border-radius:13px;background:#183f54;color:#edf4f0;min-height:43px;padding:10px 13px;font-weight:650}
+#screen .reflect-compose-grid .chip.on{background:linear-gradient(130deg,#c7e8e5,#d5c3d5);color:#1a3749;border-color:#f3dde4}
+#screen .daily-prompt-box{border:1px solid #96b2bca6;border-radius:17px;background:linear-gradient(135deg,#1a4e61,#2d415a);padding:20px;margin:15px 0}
+#screen .daily-prompt-box strong{color:#ffe3e9}
+#screen .reflect-history-column .entry{padding:17px;margin:12px 0}
+#screen .growth-layout .card{padding:clamp(22px,3vw,31px)}
+#screen .growth-layout .card h3{font-size:clamp(21px,2.6vw,27px);margin-bottom:15px}
+#screen .growth-layout .entry{padding:17px;border-left:3px solid #efb7cb}
+#screen .growth-layout .btn{margin:4px 5px 4px 0}
+#screen .more-settings-grid .card,#screen .more-membership-grid .card{padding:clamp(22px,2.8vw,32px)}
+#screen .more-layout .hero{border-radius:24px}
+#screen .more-section-label{margin:28px 0 18px}
+#screen .more-discover-grid>.card,#screen .more-membership-grid>.card,#screen .more-settings-grid>.card{min-height:185px}
+#screen .spiritual-grid{gap:18px}
+#screen .spiritual-grid .card,#screen .personal-practice-card{border-radius:22px!important}
+#screen .toolbox-hero{background:linear-gradient(100deg,#061a30d9,#0e3d56b3 60%,#5c41669a),url('https://images.unsplash.com/photo-1563249289-473d2e2d11b9?auto=format&fit=crop&w=1800&q=80') center/cover;min-height:260px;display:flex;flex-direction:column;justify-content:center}
+#screen .toolbox-hero h3{max-width:660px;font-size:clamp(28px,4vw,42px)}
+#screen .toolbox-hero p{max-width:600px}
+@media(max-width:650px){#becoming-auth{background-attachment:scroll;align-items:flex-start;padding:25px 14px}#becoming-auth .auth-card{padding:26px 20px}#screen .reflect-compose-grid textarea{min-height:155px}#screen .growth-layout .card{padding:20px}#screen .toolbox-hero{min-height:225px}}
+@media(prefers-reduced-motion:reduce){#becoming-auth .auth-card{backdrop-filter:none}}
 </style></head><body><div class="app" style="display:none"><aside><h1>🌊 Becoming</h1><p>Your Spending Recovery Companion</p><nav id="side"></nav></aside><main><h2 id="title">Welcome to Becoming</h2><div id="screen"></div><p class="foot">BECOMING TEST PREVIEW • Signed-in entries sync with your private Supabase account when online. Check the sync indicator before closing. Keep backups, especially before importing earlier entries. Not a substitute for professional care.</p></main></div><nav class="bottom" id="bottom" style="display:none"></nav><div id="becoming-boot" role="status" aria-live="polite" style="min-height:100vh;padding:12vh 20px;background:#102a40;color:#f8edf0;font:16px -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;text-align:center"><div style="max-width:440px;margin:auto;padding:28px 18px;border:1px solid #517d89;border-radius:18px;background:#12374c"><h1 style="color:#f7d6df;font-size:28px">🌊 Becoming</h1><p>Opening your recovery companion…</p><p id="becoming-boot-error" style="color:#f7d6df">If this message stays on screen, the website could not finish loading.</p><a href="./?reload=20261122b" style="color:#b8e6ed">Try loading again</a><p style="font-size:12px;color:#bfdae0">Startup diagnostic: 20261122b</p></div></div><script>
 window.addEventListener('error',function(event){var d=document.getElementById('becoming-boot-error');if(d)d.textContent='A loading error occurred: '+String(event.message||'unknown').slice(0,150);});
 window.addEventListener('unhandledrejection',function(){var d=document.getElementById('becoming-boot-error');if(d)d.textContent='A connection or startup request failed.';});
