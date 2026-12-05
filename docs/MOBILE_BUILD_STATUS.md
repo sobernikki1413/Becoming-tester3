@@ -11,6 +11,6 @@
 4. `npx cap add android` (Android) and/or `npx cap add ios` (macOS).
 5. `npm run cap:sync`, open projects in Android Studio/Xcode.
 
-**Not production-ready:** Signup email redirects not configured/tested; no dummy account created; no devices tested; no native projects compiled. Current app references an external Supabase JS CDN, so offline core-tool functionality is not complete. Public Help Me Now, record encryption, teen privacy safeguards, and payments need further implementation and testing before beta invitations.
+**Not production-ready:** Signup email redirects not configured/tested; no dummy account created; no devices tested; no native projects compiled. Guest Help Me Now is now self-contained in the locally packaged index.html and does not require the external Supabase SDK to launch. The optional browser service worker caches public app shell files only, after an initial successful online visit; a cold first-time offline website visit is not supported. Offline login, private records, and the five approved full prayer texts remain incomplete. Verify actual Android airplane-mode cold launch and browser revisit offline before release. Public Help Me Now, record encryption, teen privacy safeguards, and payments need further implementation and testing before beta invitations.
 
 **Safety:** Do not merge this branch into main. Do not copy real user data, run payment tests, or publish this test application. App ID and name are test-only placeholders.
