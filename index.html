@@ -1059,9 +1059,11 @@ function addFavorite(type,i){let a=store('favorites'),title=resources[type][i][0
 function favoriteList(){return store('favorites').map((x,i)=>`<div class="entry"><strong>${escapeHtml(x.title)}</strong><p>${escapeHtml(x.description)}</p>${b('Edit',`editRecord('favorites',${i})`,'alt')} ${b('Remove',`removeFavorite(${i})`,'alt')}</div>`).join('')||'<p>No favorites yet.</p>'}
 function removeFavorite(i){let a=store('favorites');a.splice(i,1);if(put('favorites',a))render()}
 const keys=['checkins','reflections','goals','wins','plans','gratitudes','journeys','personalTokens','favorites','copingTools','urgeLetters','buyDecisions','overview_week','overview_month','overview_year'];function exportBackup(){
- const obj={type:'soft-landing-preview',version:2,date:new Date().toISOString(),account:activeUser?.id||null,unsyncedSections:[...cloudPending.keys()],data:Object.fromEntries(keys.map(k=>[k,store(k)]))};
+ if(!activeUser||!cloudReady||becomingLocallyLocked){alert('Sign in and unlock your account before exporting your private records.');return}
+ if(!confirm('This backup contains sensitive recovery information in an UNENCRYPTED JSON file, including journals and spending records. Anyone with access to the file could read it. Save it in a private, protected location. Continue downloading?'))return;
+ const obj={type:'soft-landing-preview',version:2,date:new Date().toISOString(),account:activeUser.id,unsyncedSections:[...cloudPending.keys()],data:Object.fromEntries(keys.map(k=>[k,store(k)]))};
  const blob=new Blob([JSON.stringify(obj,null,2)],{type:'application/json'}),a=document.createElement('a');
- a.href=URL.createObjectURL(blob);a.download='becoming-account-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+ a.href=URL.createObjectURL(blob);a.download='becoming-private-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
 function mergedRecords(current,imported){
  const out=current.slice(),seen=new Set(current.map(x=>JSON.stringify(x)));
@@ -1069,20 +1071,50 @@ function mergedRecords(current,imported){
  return out;
 }
 function importBackup(input){
- const f=input.files[0];if(!f)return;
- const r=new FileReader();r.onload=()=>{
-  let d;
-  try{d=JSON.parse(r.result);if(d.type!=='soft-landing-preview'||![1,2].includes(d.version)||!d.data||!['checkins','reflections','goals','wins','plans'].every(k=>Array.isArray(d.data[k]))||keys.some(k=>d.data[k]!==undefined&&!Array.isArray(d.data[k])))throw Error('Unsupported backup')}
-  catch(e){alert('This is not a valid Becoming preview backup. Nothing was changed.');input.value='';return}
-  const counts=keys.filter(k=>Array.isArray(d.data[k])&&d.data[k].length).map(k=>`${k}: ${d.data[k].length}`).join('\n')||'No entries';
-  const choice=prompt('Backup preview:\n'+counts+'\n\nType MERGE to keep existing entries and add missing entries (recommended), REPLACE to replace your account entries, or CANCEL.','MERGE');
-  if(!choice||choice.trim().toUpperCase()==='CANCEL'){input.value='';return}
-  const mode=choice.trim().toUpperCase();if(!['MERGE','REPLACE'].includes(mode)){alert('Nothing changed. Choose MERGE, REPLACE or CANCEL.');input.value='';return}
-  if(mode==='REPLACE'&&!confirm('REPLACE will remove current account entries that are not in this backup, including on synced devices. Are you absolutely sure?')){input.value='';return}
-  if(!confirm(mode==='MERGE'?'Merge these backup entries into your current account? Existing entries will be kept.':'Replace current account entries with this backup?')){input.value='';return}
-  let restoreFailure=false;for(const k of keys){const existing=store(k),incoming=Array.isArray(d.data[k])?d.data[k]:[],next=mode==='MERGE'?mergedRecords(existing,incoming):incoming;if(JSON.stringify(existing)!==JSON.stringify(next)&&!put(k,next)){restoreFailure=true;break}}
-  alert(restoreFailure?'Restore stopped because a section could not be saved locally. Some earlier sections may have changed. Export a backup and review sync status before retrying.':'Restore queued. Please check the sync status, then export a fresh backup. If a conflict appears, the local changes are kept until you resolve it.');input.value='';render();
- };r.onerror=()=>{alert('Could not read that file. Nothing was changed.');input.value=''};r.readAsText(f);
+ const file=input.files?.[0];if(!file)return;
+ const finish=()=>{input.value=''};
+ if(!activeUser||!cloudReady||becomingLocallyLocked){alert('Unlock your account and finish loading before restoring a backup.');finish();return}
+ if(cloudPending.size||cloudSaving.size||cloudFailed.size||cloudBlocked.size){
+  alert('Restore is paused because your account has syncing, failed, or conflicting changes. Resolve those first to avoid losing work. Nothing changed.');
+  finish();return;
+ }
+ const accountId=activeUser.id,epoch=cloudEpoch;
+ const reader=new FileReader();
+ reader.onload=()=>{
+  if(activeUser?.id!==accountId||cloudEpoch!==epoch||!cloudReady||becomingLocallyLocked){alert('Your account session changed. Restore was cancelled without changes.');finish();return}
+  let data;
+  try{
+   data=JSON.parse(reader.result);
+   if(data.type!=='soft-landing-preview'||![1,2].includes(data.version)||!data.data||typeof data.data!=='object'||Array.isArray(data.data)||!['checkins','reflections','goals','wins','plans'].every(k=>Array.isArray(data.data[k]))||keys.some(k=>data.data[k]!==undefined&&!Array.isArray(data.data[k])))throw Error('Unsupported backup');
+  }catch(e){alert('This is not a valid Becoming preview backup. Nothing changed.');finish();return}
+  if(data.account&&data.account!==accountId){alert('This backup belongs to a different account. For privacy and safety, restore was blocked. Nothing changed.');finish();return}
+  const present=keys.filter(k=>Object.prototype.hasOwnProperty.call(data.data,k));
+  const missing=keys.filter(k=>!Object.prototype.hasOwnProperty.call(data.data,k));
+  const summary=present.map(k=>k+': '+data.data[k].length+' entries').join('\\n')||'No sections';
+  const warning=missing.length?'\\n\\nSections not in this older backup (will remain unchanged): '+missing.join(', '):'';
+  const choice=prompt('Backup preview for this account:\\n'+summary+warning+'\\n\\nType MERGE to add missing records, REPLACE to replace ONLY sections included in this backup, or CANCEL.\\nAn old merge can restore deleted records or duplicate edits.','CANCEL');
+  const mode=choice?.trim().toUpperCase();
+  if(!mode||mode==='CANCEL'){finish();return}
+  if(!['MERGE','REPLACE'].includes(mode)){alert('No changes made. Enter MERGE, REPLACE, or CANCEL.');finish();return}
+  if(mode==='REPLACE'&&missing.length){alert('For safety, REPLACE requires a complete backup containing all '+keys.length+' sections. Use MERGE to preserve unlisted sections. Nothing changed.');finish();return}
+  if(!confirm(mode==='MERGE'?'Merge this backup? Existing entries will be preserved, but previously deleted or edited records can return.':'REPLACE all '+present.length+' sections with this backup? Entries not included may be permanently removed after syncing.')){
+   finish();return
+  }
+  const changes=[];
+  for(const k of present){
+   const existing=store(k),incoming=data.data[k],next=mode==='MERGE'?mergedRecords(existing,incoming):incoming;
+   if(JSON.stringify(existing)!==JSON.stringify(next))changes.push([k,next])
+  }
+  if(!changes.length){alert('Nothing new to restore. Your records were not changed.');finish();return}
+  if(cloudPending.size||cloudSaving.size||cloudFailed.size||cloudBlocked.size||cloudEpoch!==epoch||activeUser?.id!==accountId){alert('Sync or account state changed. Restore cancelled without changes.');finish();return}
+  // Section writes are not transactional. Report failures and never claim success prematurely.
+  let applied=0,failed='';
+  for(const [section,records] of changes){if(!put(section,records)){failed=section;break}applied++}
+  alert(failed?'Restore stopped at '+failed+'. '+applied+' earlier section(s) may have changed or queued for sync. Review sync status and export a backup.':'Queued '+applied+' section(s) for restore. This is not complete until every section is synced and verified.');
+  finish();render();
+ };
+ reader.onerror=()=>{alert('Could not read the backup. Nothing changed.');finish()};
+ reader.readAsText(file);
 }
 function clearAll(){
  if(!confirm('This will clear ALL saved entries in your Becoming account, including records on synced devices. Export a backup first. Continue?'))return;
