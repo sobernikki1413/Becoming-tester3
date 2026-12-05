@@ -25,6 +25,10 @@ assert.ok(html.includes("onclick=\"nav('spending')\""), 'Spending must remain re
 assert.match(html, /min-height:48px/, 'Touch targets must be at least 48px high');
 assert.match(html, /#screen textarea\{[\s\S]*?min-height:240px!important/, 'Large accessible writing areas required');
 assert.equal(html.includes('Planned prices: $6.99/month or $59.99/year'),false,'Retired monthly price must not be presented');
+assert.equal(html.includes('Current Cash App payments are one-time'), false, 'Membership copy must not imply test payments are active');
+assert.equal(html.includes('Optional automatic renewals are planned'), false, 'Membership copy must reflect the approved one-time annual pass proposal');
+assert.match(html, /trial activation has not been verified for public launch/, 'Trial status should not be misrepresented as disabled or launch-verified');
+assert.equal(pkg.overrides?.tar, '8.1.3', 'Patched tar override must remain enabled');
 assert.equal(config.webDir, 'www');
 assert.match(config.appName, /Test/, 'This package must be labelled Test');
 for (const name of ['@capacitor/core','@capacitor/android','@capacitor/ios']) assert.equal(pkg.dependencies[name], pkg.devDependencies?.['@capacitor/cli'] ?? pkg.dependencies['@capacitor/core']);
