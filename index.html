@@ -1876,7 +1876,39 @@ async function becomingUnlockPrivateScreen(event){
 
 /* Clear account-bound in-memory UI without removing pending, unsynced, or
    account-scoped device storage. A failed sign-out retains the privacy lock. */
+/* After confirmed sign-out, remove only synced recovery caches. Preserve every
+   pending section and the recovery queue; never treat missing/broken pending
+   storage as permission to delete unknown unsynced data. */
+function becomingScrubSyncedCache(userId){
+ if(!userId)return {removed:0,preserved:0};
+ try{
+  const raw=localStorage.getItem(pendingStorageKey(userId));
+  let pending={};
+  if(raw!==null){
+   pending=JSON.parse(raw);
+   if(!pending||Array.isArray(pending)||typeof pending!=='object')throw Error('Invalid pending index');
+   for(const [section,job] of Object.entries(pending)){
+    if(!cloudSections.includes(section)||!job||!Array.isArray(job.records))throw Error('Invalid pending entry');
+   }
+  }
+  let removed=0,preserved=0;
+  for(const section of cloudSections){
+   if(Object.prototype.hasOwnProperty.call(pending,section)){preserved++;continue}
+   const key='becoming_cloud_cache_v1_'+userId+'_'+section;
+   if(localStorage.getItem(key)!==null){localStorage.removeItem(key);removed++}
+  }
+  return {removed,preserved};
+ }catch(e){
+  // A storage failure must never result in a destructive best-effort sweep.
+  console.warn('Could not safely clear synced local cache; unsynced data remains protected',e?.message||e);
+  return {removed:0,preserved:0,skipped:true};
+ }
+}
 function becomingClearAccountView(){
+ // Account records already saved to the cloud need not remain readable in
+ // ordinary browser storage after sign-out. Unsynced sections are retained.
+ const departingAccountId=activeUser?.id;
+ if(departingAccountId)becomingScrubSyncedCache(departingAccountId);
  cloudEpoch++;
  const lock=document.getElementById('becoming-private-lock');
  const guest=document.getElementById('becoming-guest-help');
@@ -1903,12 +1935,12 @@ async function becomingLockedSignOut(){
  becomingApplyPrivacyLock();becomingLockStatus('Trying to sign out; unsynced work remains on this device.');
  if(!supabaseClient)return becomingLockStatus('Sign-out is unavailable. The screen remains locked locally.');
  try{
-  const {error}=await supabaseClient.auth.signOut();if(error)throw error;
   const uid=activeUser?.id;
-  // Keep account-specific lock marker when pending work is waiting on this device.
   const preserveLock=cloudPending.size||cloudSaving.size||cloudFailed.size;
+  const {error}=await supabaseClient.auth.signOut();if(error)throw error;
+  // The auth callback may already have cleared the account view.
   if(uid&&!preserveLock)try{localStorage.removeItem(becomingLockKey(uid))}catch(e){}
-  becomingClearAccountView();
+  if(activeUser)becomingClearAccountView();
   authScreen('login','Signed out. Unsynced work was kept on this device for the original account.');
  }catch(e){becomingApplyPrivacyLock();becomingLockStatus('Online sign-out failed. Your private screen remains hidden locally.')}
 }
