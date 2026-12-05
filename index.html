@@ -516,6 +516,26 @@ body{background:radial-gradient(ellipse at 96% 12%,#6f426e 0%,transparent 36%),r
  background-position:55% center!important;
  }
 }
+/* Test branch mobile accessibility: five persistent tabs and readable touch targets. */
+@media(max-width:650px){
+ .bottom{
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  padding:5px max(4px,env(safe-area-inset-left)) max(6px,env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-right));
+ }
+ .bottom button{
+  min-width:0;
+  min-height:48px;
+  padding:9px 3px;
+  font-size:clamp(12px,3vw,14px);
+  line-height:1.25;
+  overflow-wrap:break-word;
+  touch-action:manipulation;
+ }
+ main{padding-bottom:calc(100px + env(safe-area-inset-bottom))!important}
+}
+@media(prefers-reduced-motion:reduce){
+ .circle.in,.circle.out{transform:none!important}
+}
 </style><!-- Header image: Aline Schmidt, Unsplash, https://unsplash.com/photos/photograph-of-beach-aIU5oEYwjWM . Peach sunset, gentle surf. -->
 <style>
 .becoming-fundraising-wave{position:relative;isolation:isolate;overflow:hidden;min-height:116px;border-radius:18px;border:1px solid #80c2cb;background:linear-gradient(180deg,#082b42,#123c55);color:#f4fcff;margin:14px 0;display:grid;place-items:center}
