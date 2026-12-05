@@ -1792,33 +1792,53 @@ async function flushCloudSection(section){
 }
 function retrySync(){if(!cloudPending.size){syncIndicator();return}for(const section of cloudPending.keys())flushCloudSection(section);syncIndicator()}
 async function reviewUnsyncedChanges(){
- if(!cloudReady||!activeUser||!cloudPending.size){alert('There are no unsynced changes to review.');return}
- if(cloudSaving.size){alert('Please let the current save finish before reviewing.');return}
- const sections=[...cloudPending.keys()];
- if(!confirm('Before reviewing conflicts, export a backup from More & Settings. The review can merge remote and local entries, but deletions might reappear and edited entries may be duplicated. Continue?'))return;
+ if(!cloudReady||!activeUser||becomingLocallyLocked||!cloudPending.size){alert('Unlock and load your account before reviewing pending changes.');return}
+ if(cloudSaving.size){alert('Another save is already running. Review after it finishes.');return}
+ if(!confirm('Review pending account changes? Your data will NOT be automatically merged. Differences between devices will be held for manual resolution to avoid duplicates or restoring deleted records. Export a private backup before proceeding.'))return;
  const uid=activeUser.id,epoch=cloudEpoch;
- for(const section of sections){
-  if(cloudBlocked.has(section)){alert('The section '+section+' has duplicate cloud rows. Nothing was overwritten. Export a backup and contact the project administrator.');continue}
+ for(const section of [...cloudPending.keys()]){
+  if(cloudBlocked.has(section)){alert('Section '+section+' has duplicate cloud rows and remains blocked. Nothing was overwritten.');continue}
   const job=cloudPending.get(section);if(!job)continue;
   try{
    const {data,error}=await supabaseClient.from('recovery_records').select('id,content').eq('user_id',uid).eq('section',section).limit(2);
-   if(error)throw error;if(epoch!==cloudEpoch||activeUser?.id!==uid)return;
-   if(data.length>1)throw Error('More than one cloud row exists for this section.');
-   const remote=data[0],serverRecords=remote?.content||[];
-   if(!Array.isArray(serverRecords))throw Error('Cloud data has an unexpected format.');
-   const merged=mergedRecords(serverRecords,job.records);
-   if(!confirm('Section: '+section+'\nCloud entries: '+serverRecords.length+'\nUnsynced local entries: '+job.records.length+'\nResult after merge: '+merged.length+'\n\nMerge both sets? This keeps both differing versions and may restore deleted entries. Select Cancel to leave local changes untouched.'))continue;
-   const updated={records:merged,expected:remote?cloneRecords(serverRecords):null,rowId:remote?.id||null};
-   const old=cloudPending.get(section);cloudPending.set(section,updated);
-   if(!persistPending()){cloudPending.set(section,old);continue}
-   try{localStorage.setItem(storageKey(section),JSON.stringify(merged))}
-   catch(e){cloudPending.set(section,old);persistPending();throw e}
-   cloudFailed.delete(section);flushCloudSection(section);
-  }catch(e){cloudFailed.add(section);console.error('Review could not safely merge '+section,e);alert('Could not safely review '+section+': '+(e.message||e)+'. Your local changes remain saved on this device.')}
+   if(error)throw error;
+   if(epoch!==cloudEpoch||activeUser?.id!==uid||becomingLocallyLocked)return;
+   if(data.length>1)throw Error('Multiple cloud rows exist for this section.');
+   const remote=data[0]||null,serverRecords=remote?.content||[];
+   if(!Array.isArray(serverRecords))throw Error('Unexpected cloud record format.');
+   const baseline=job.expected;
+   const unchanged=JSON.stringify(serverRecords)===JSON.stringify(baseline===null?[]:baseline);
+   const alreadySaved=JSON.stringify(serverRecords)===JSON.stringify(job.records);
+   if(alreadySaved){
+    // Remote data already matches local edits: retain the records and clear only this resolved pending job.
+    if(cloudPending.get(section)!==job)continue;
+    cloudRows.set(section,{id:remote?.id||null,content:cloneRecords(serverRecords)});
+    cloudPending.delete(section);cloudFailed.delete(section);
+    persistPending();
+    alert('Section '+section+' already matches the saved cloud copy. No records were changed.');
+    continue;
+   }
+   if(!unchanged){
+    // In particular, never union whole JSON arrays: changed and deleted records
+    // cannot be safely reconciled without stable IDs/tombstones.
+    cloudFailed.add(section);
+    alert('Section '+section+' differs between this device and the cloud. Automatic merge is disabled to protect edits and deletions. Your local pending changes were preserved. Export a backup and request a manual conflict review. No cloud records were overwritten.');
+    continue;
+   }
+   if(!confirm('Section '+section+' has not changed on the server since your pending edit. Retry saving '+job.records.length+' local entries?'))continue;
+   if(cloudPending.get(section)!==job||cloudEpoch!==epoch||activeUser?.id!==uid)continue;
+   job.rowId=remote?.id||null;job.expected=remote?cloneRecords(serverRecords):null;
+   if(!persistPending()){cloudFailed.add(section);continue}
+   cloudFailed.delete(section);
+   flushCloudSection(section);
+  }catch(e){
+   cloudFailed.add(section);
+   console.error('Could not verify section conflict',section,e?.code||'unknown');
+   alert('Section '+section+' could not be safely verified. Your pending changes remain on this device; nothing was merged.');
+  }
  }
- render();syncIndicator();
+ if(!becomingLocallyLocked&&activeUser?.id===uid){render();syncIndicator()}
 }
-
 let becomingLocallyLocked=false;
 const becomingLockKey=userId=>'becoming_private_lock_v1_'+userId;
 function becomingLockStatus(message){const el=document.getElementById('becoming-lock-status');if(el)el.textContent=message}
