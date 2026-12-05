@@ -8,6 +8,13 @@ assert.doesNotMatch(html, /ojdzrlcsmzuhtnnfbtlm|sb_publishable_X1s-4QeZ325imP38X
 assert.match(html, /age_13_confirmed:true/, '13+ confirmation must accompany test signup');
 assert.match(html, /id="auth-username"/, 'Test signup must request a display name');
 assert.match(html, /auth-age-confirm/, 'Test signup must request age confirmation');
+assert.equal(html.includes('https://cash.app/'), false, 'Payment links MUST NOT ship in test');
+assert.equal(html.includes('becoming_request_cashapp_payment'), false, 'Payment request RPC MUST NOT ship in test');
+assert.equal(html.includes('becoming_admin_approve_cashapp_payment'), false, 'Payment approval RPC MUST NOT ship in test');
+assert.ok(html.includes('function becomingScrubSyncedCache(userId)'), 'Privacy cache cleanup required');
+assert.ok(html.includes('function becomingRecheckSession()'), 'Session recheck required');
+assert.ok(html.includes('becomingOpenGuestHelp'), 'Guest immediate support required');
+assert.equal(fs.existsSync('sw.js'), true, 'Offline shell worker must exist');
 assert.equal(config.webDir, 'www');
 assert.match(config.appName, /Test/, 'This package must be labelled Test');
 for (const name of ['@capacitor/core','@capacitor/android','@capacitor/ios']) assert.equal(pkg.dependencies[name], pkg.devDependencies?.['@capacitor/cli'] ?? pkg.dependencies['@capacitor/core']);
