@@ -709,7 +709,19 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 #becoming-auth .guest-help-start{width:100%;display:block;margin:14px 0;background:#205c73}
 @media(max-width:650px){.guest-help-buttons{grid-template-columns:1fr}#guest-help-content .guest-help-buttons{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){#becoming-guest-help *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
-</style></head><body><div class="app" style="display:none"><aside><h1>🌊 Becoming</h1><p>Your Spending Recovery Companion</p><nav id="side"></nav></aside><main><h2 id="title">Welcome to Becoming</h2><div id="screen"></div><p class="foot">BECOMING TEST PREVIEW • Signed-in entries sync with your private Supabase account when online. Check the sync indicator before closing. Keep backups, especially before importing earlier entries. Not a substitute for professional care.</p></main></div><nav class="bottom" id="bottom" style="display:none"></nav><div id="becoming-boot" role="status" aria-live="polite" style="min-height:100vh;padding:12vh 20px;background:#102a40;color:#f8edf0;font:16px -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;text-align:center"><div style="max-width:440px;margin:auto;padding:28px 18px;border:1px solid #517d89;border-radius:18px;background:#12374c"><h1 style="color:#f7d6df;font-size:28px">🌊 Becoming</h1><p>Opening your recovery companion…</p><p id="becoming-boot-error" style="color:#f7d6df">If this message stays on screen, the website could not finish loading.</p><a href="./?reload=20261122b" style="color:#b8e6ed">Try loading again</a><button type="button" class="guest-help-start" id="guest-help-boot-button" onclick="becomingOpenGuestHelp()">Help Me Now — no sign-in</button><p style="font-size:12px;color:#bfdae0">Startup diagnostic: 20261122b</p></div></div><section id="becoming-guest-help" hidden aria-label="Help Me Now" aria-modal="true" role="dialog"><div class="guest-help-inner"><button type="button" class="guest-help-back" onclick="becomingCloseGuestHelp()">← Back</button><header class="guest-help-hero"><p>🌊 BECOMING • FREE SUPPORT</p><h1>Help Me Now</h1><p>You don't need an account to find a little breathing room. Start wherever you feel comfortable.</p></header><p class="guest-help-note">This space is not continuously monitored and is not emergency counseling. If you are in immediate danger, call local emergency services. In the U.S., call or text <a href="tel:988" style="color:#fff0cf">988</a> for crisis support.</p><div class="guest-help-buttons"><button type="button" onclick="becomingGuestTool('ground')">Ground myself</button><button type="button" onclick="becomingGuestTool('breathe')">Take a breath</button><button type="button" onclick="becomingGuestTool('urge')">Through a spending urge</button></div><div id="guest-help-content" tabindex="-1" aria-live="polite"><section class="guest-help-panel"><h2>You're welcome here.</h2><p>Choose a tool above. Nothing you do here is saved or shared.</p></section></div><section class="guest-help-panel"><h2>Prayers for the Journey</h2><p>Five approved free prayers will appear here once their exact original texts are available. We won't replace them with newly written versions.</p></section></div></section><script>
+
+.becoming-private-header{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:16px}.becoming-private-header #title{margin:0}
+.becoming-privacy-button{background:#1f546b;color:#fff;border:1px solid #a1c8d0;padding:11px 14px;border-radius:12px;min-height:44px;cursor:pointer;font-weight:700}
+#becoming-private-lock[hidden]{display:none!important}
+#becoming-private-lock{position:fixed;inset:0;overflow:auto;z-index:9998;background:linear-gradient(150deg,#071b2d,#123e52);color:#f9eeec;display:grid;place-items:center;padding:22px}
+.becoming-lock-card{width:min(100%,510px);background:linear-gradient(140deg,#14384c,#293b55);border:1px solid #99bdc6;border-radius:23px;padding:clamp(22px,4vw,38px)}
+.becoming-lock-card h1{font:600 clamp(27px,4vw,36px)/1.2 Georgia,serif;color:#ffe1e7}.becoming-lock-card p{line-height:1.6;color:#ebf0ef}
+.becoming-lock-card label{display:block;margin:15px 0 7px;font-weight:700}.becoming-lock-card input{width:100%;border:1px solid #8fb9c1;background:#092a40;color:#fff;min-height:48px;padding:12px;border-radius:12px}
+.becoming-lock-card button{width:100%;min-height:46px;margin-top:12px;padding:10px;background:#226f84;color:white;border:1px solid #8fc0c6;border-radius:12px;font-weight:700;cursor:pointer}
+.becoming-lock-card .becoming-lock-small{font-size:12px;color:#d1dfe2}
+#becoming-private-lock button:focus-visible,#becoming-private-lock input:focus-visible,.becoming-privacy-button:focus-visible{outline:3px solid #ffdb97;outline-offset:3px}
+@media(max-width:650px){.becoming-privacy-button{width:100%}}
+</style></head><body><div class="app" style="display:none"><aside><h1>🌊 Becoming</h1><p>Your Spending Recovery Companion</p><nav id="side"></nav></aside><main><div class="becoming-private-header"><h2 id="title">Welcome to Becoming</h2><button type="button" class="becoming-privacy-button" onclick="becomingLockPrivateScreen()">🔒 Hide private screen</button></div><div id="screen"></div><p class="foot">BECOMING TEST PREVIEW • Signed-in entries sync with your private Supabase account when online. Check the sync indicator before closing. Keep backups, especially before importing earlier entries. Not a substitute for professional care.</p></main></div><nav class="bottom" id="bottom" style="display:none"></nav><div id="becoming-boot" role="status" aria-live="polite" style="min-height:100vh;padding:12vh 20px;background:#102a40;color:#f8edf0;font:16px -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;text-align:center"><div style="max-width:440px;margin:auto;padding:28px 18px;border:1px solid #517d89;border-radius:18px;background:#12374c"><h1 style="color:#f7d6df;font-size:28px">🌊 Becoming</h1><p>Opening your recovery companion…</p><p id="becoming-boot-error" style="color:#f7d6df">If this message stays on screen, the website could not finish loading.</p><a href="./?reload=20261122b" style="color:#b8e6ed">Try loading again</a><button type="button" class="guest-help-start" id="guest-help-boot-button" onclick="becomingOpenGuestHelp()">Help Me Now — no sign-in</button><p style="font-size:12px;color:#bfdae0">Startup diagnostic: 20261122b</p></div></div><section id="becoming-private-lock" hidden aria-modal="true" role="dialog" aria-label="Private screen locked"><div class="becoming-lock-card"><p>🌊 BECOMING</p><h1>Your private space is hidden.</h1><p>Your recovery information is not displayed. Unsynced records remain on this device.</p><p id="becoming-lock-status" role="status">To return, verify your password online. Your screen can remain locked without internet.</p><form onsubmit="becomingUnlockPrivateScreen(event)"><label for="becoming-lock-password">Account password</label><input type="password" id="becoming-lock-password" autocomplete="current-password" required><button type="submit">Unlock my private screen</button></form><button type="button" onclick="becomingLockedSignOut()">Try signing out</button><button type="button" onclick="becomingOpenGuestHelp()">Open free Help Me Now</button><p class="becoming-lock-small">Local locking hides the screen but does not encrypt device-stored records.</p></div></section><section id="becoming-guest-help" hidden aria-label="Help Me Now" aria-modal="true" role="dialog"><div class="guest-help-inner"><button type="button" class="guest-help-back" onclick="becomingCloseGuestHelp()">← Back</button><header class="guest-help-hero"><p>🌊 BECOMING • FREE SUPPORT</p><h1>Help Me Now</h1><p>You don't need an account to find a little breathing room. Start wherever you feel comfortable.</p></header><p class="guest-help-note">This space is not continuously monitored and is not emergency counseling. If you are in immediate danger, call local emergency services. In the U.S., call or text <a href="tel:988" style="color:#fff0cf">988</a> for crisis support.</p><div class="guest-help-buttons"><button type="button" onclick="becomingGuestTool('ground')">Ground myself</button><button type="button" onclick="becomingGuestTool('breathe')">Take a breath</button><button type="button" onclick="becomingGuestTool('urge')">Through a spending urge</button></div><div id="guest-help-content" tabindex="-1" aria-live="polite"><section class="guest-help-panel"><h2>You're welcome here.</h2><p>Choose a tool above. Nothing you do here is saved or shared.</p></section></div><section class="guest-help-panel"><h2>Prayers for the Journey</h2><p>Five approved free prayers will appear here once their exact original texts are available. We won't replace them with newly written versions.</p></section></div></section><script>
 (function(){
 let guestTimer=null,step=0,need='';
 const byId=id=>document.getElementById(id);
@@ -1774,11 +1786,59 @@ async function reviewUnsyncedChanges(){
  }
  render();syncIndicator();
 }
+
+let becomingLocallyLocked=false;
+const becomingLockKey=userId=>'becoming_private_lock_v1_'+userId;
+function becomingLockStatus(message){const el=document.getElementById('becoming-lock-status');if(el)el.textContent=message}
+function becomingApplyPrivacyLock(){
+ const dialog=document.querySelector('dialog[open]');if(dialog)try{dialog.close()}catch(e){}
+ if(typeof stopBreath==='function')stopBreath();
+ document.querySelector('.app').style.display='none';
+ document.querySelector('.bottom').style.display='none';
+ authPanel.style.display='none';
+ const status=document.getElementById('cloud-sync-status');if(status)status.style.display='none';
+ document.getElementById('becoming-private-lock').hidden=false;
+ const input=document.getElementById('becoming-lock-password');if(input)input.value='';
+}
+function becomingLockPrivateScreen(){
+ if(!activeUser)return;
+ becomingLocallyLocked=true;
+ try{localStorage.setItem(becomingLockKey(activeUser.id),'1')}catch(e){console.warn('Device lock state not persisted',e)}
+ becomingApplyPrivacyLock();
+}
+async function becomingUnlockPrivateScreen(event){
+ event.preventDefault();const uid=activeUser?.id,email=activeUser?.email,password=document.getElementById('becoming-lock-password')?.value||'';
+ if(!uid||!email||!supabaseClient){becomingLockStatus('Sign-in is unavailable. Your screen remains hidden.');return}
+ becomingLockStatus('Verifying your account…');
+ try{
+  const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
+  if(error)throw error;
+  if(data?.user?.id!==uid)throw Error('Account did not match');
+  localStorage.removeItem(becomingLockKey(uid));becomingLocallyLocked=false;
+  document.getElementById('becoming-private-lock').hidden=true;
+  if(cloudReady){authPanel.style.display='none';document.querySelector('.app').style.removeProperty('display');document.querySelector('.bottom').style.removeProperty('display');render();syncIndicator()}
+  else await showApp(data.user);
+ }catch(e){becomingLocallyLocked=true;becomingApplyPrivacyLock();becomingLockStatus('Could not verify your password. Check the connection and try again; your private screen remains hidden.')}
+}
+async function becomingLockedSignOut(){
+ becomingApplyPrivacyLock();becomingLockStatus('Trying to sign out; unsynced work remains on this device.');
+ if(!supabaseClient)return becomingLockStatus('Sign-out is unavailable. The screen remains locked locally.');
+ try{
+  const {error}=await supabaseClient.auth.signOut();if(error)throw error;
+  const uid=activeUser?.id;cloudEpoch++;cloudReady=false;activeUser=null;becomingScholarshipAdmin=false;
+  cloudPending.clear();cloudRows.clear();cloudFailed.clear();cloudBlocked.clear();cloudSaving.clear();
+  if(uid)localStorage.removeItem(becomingLockKey(uid));
+  becomingLocallyLocked=false;document.getElementById('becoming-private-lock').hidden=true;
+  authScreen('login','Signed out. Return on this same device to recover any unsynced entries.');
+ }catch(e){becomingApplyPrivacyLock();becomingLockStatus('Online sign-out failed. Your private screen remains hidden locally.')}
+}
+
 async function showApp(user){
  const boot=document.getElementById('becoming-boot');if(boot)boot.style.display='none';
- const epoch=++cloudEpoch;activeUser=user;beforeBuyAuthorizedUid=null;journalPrompts=[];journalMode='blank';becomingScholarshipAdmin=false;cloudReady=false;cloudRows.clear();cloudPending.clear();cloudFailed.clear();cloudBlocked.clear();cloudSaving.clear();
+ const epoch=++cloudEpoch;activeUser=user;becomingLocallyLocked=becomingLocallyLocked||localStorage.getItem(becomingLockKey(user.id))==='1';beforeBuyAuthorizedUid=null;journalPrompts=[];journalMode='blank';becomingScholarshipAdmin=false;cloudReady=false;cloudRows.clear();cloudPending.clear();cloudFailed.clear();cloudBlocked.clear();cloudSaving.clear();
  authPanel.style.display='block';document.querySelector('.app').style.display='none';document.querySelector('.bottom').style.display='none';
  authPanel.innerHTML='<div class="auth-card"><h1>🌊 Becoming</h1><p>Loading your private records…</p><p id="auth-status" role="status"></p></div>';
+ if(becomingLocallyLocked)becomingApplyPrivacyLock();
  try{
   const savedPending=readSavedPending(user.id);
   const {data,error}=await supabaseClient.from('recovery_records').select('id,section,content').eq('user_id',user.id).limit(1000);
@@ -1800,7 +1860,7 @@ async function showApp(user){
     localStorage.setItem(storageKey(section),JSON.stringify(pending.records));
    }else localStorage.setItem(storageKey(section),JSON.stringify(bySection.get(section)||[]));
   }
-  cloudReady=true;authPanel.style.display='none';document.querySelector('.app').style.removeProperty('display');document.querySelector('.bottom').style.display='';page='home';render();syncIndicator();becomingAdminCheck(epoch);
+  cloudReady=true;authPanel.style.display='none';document.querySelector('.app').style.removeProperty('display');document.querySelector('.bottom').style.display='';page='home';if(becomingLocallyLocked){becomingApplyPrivacyLock()}else{render();syncIndicator()}becomingAdminCheck(epoch);
   if(savedPending.size)alert('Earlier unsynced changes were recovered on this device. Export a backup first, then retry syncing or review and merge a conflict in More & Settings.');
   else if(cloudBlocked.size)alert('Duplicate cloud records need review before editing those sections. Export a backup first.');
  }catch(e){cloudReady=false;authMessage('Could not safely load your records: '+(e.message||e)+'. No data has been changed. Please refresh to retry.');}
