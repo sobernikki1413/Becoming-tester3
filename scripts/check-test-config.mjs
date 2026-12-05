@@ -15,6 +15,10 @@ assert.ok(html.includes('function becomingScrubSyncedCache(userId)'), 'Privacy c
 assert.ok(html.includes('function becomingRecheckSession()'), 'Session recheck required');
 assert.ok(html.includes('becomingOpenGuestHelp'), 'Guest immediate support required');
 assert.equal(fs.existsSync('sw.js'), true, 'Offline shell worker must exist');
+// Mobile touch/readability regression guard; real phone layouts still need testing.
+assert.match(html, /grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/, 'Five-tab mobile navigation layout required');
+assert.match(html, /min-height:48px/, 'Touch targets must be at least 48px high');
+assert.match(html, /font-size:clamp\(12px,3vw,14px\)/, 'Bottom navigation text size guard missing');
 assert.equal(config.webDir, 'www');
 assert.match(config.appName, /Test/, 'This package must be labelled Test');
 for (const name of ['@capacitor/core','@capacitor/android','@capacitor/ios']) assert.equal(pkg.dependencies[name], pkg.devDependencies?.['@capacitor/cli'] ?? pkg.dependencies['@capacitor/core']);
