@@ -17,6 +17,8 @@ assert.ok(html.includes('becomingOpenGuestHelp'), 'Guest immediate support requi
 assert.equal(fs.existsSync('sw.js'), true, 'Offline shell worker must exist');
 // Mobile touch/readability regression guard; real phone layouts still need testing.
 assert.match(html, /grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/, 'Five-tab mobile navigation layout required');
+assert.ok(html.includes("['home','mental','reflect','growth','more'].includes(k)"), 'Five mobile tabs must follow approved Home, Wellness, Reflect, My Growth, More sequence');
+assert.ok(html.includes('onclick="nav(\'spending\')"'), 'Spending must remain reachable from Home');
 assert.match(html, /min-height:48px/, 'Touch targets must be at least 48px high');
 assert.match(html, /font-size:clamp\(12px,3vw,14px\)/, 'Bottom navigation text size guard missing');
 assert.equal(config.webDir, 'www');
