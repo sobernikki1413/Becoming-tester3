@@ -1867,6 +1867,7 @@ function syncStatus(message){let banner=document.getElementById('cloud-sync-stat
 function syncIndicator(){
  if(cloudBlocked.size)syncStatus('⚠ Duplicate cloud rows detected. Export a backup before editing or syncing those sections.');
  else if(cloudFailed.size)syncStatus('⚠ Unsynced changes kept here. Export a backup; use Retry or Review & merge in More & Settings.');
+ else if(cloudPending.size&&navigator.onLine===false)syncStatus('Offline: changes saved on this device, awaiting account sync.');
  else if(cloudPending.size||cloudSaving.size)syncStatus('Saving changes… Do not close this tab.');
  else syncStatus('✓ All changes saved to your account');
 }
@@ -1881,7 +1882,8 @@ function queueCloudSave(section,records){
  syncIndicator();return true;
 }
 async function flushCloudSection(section){
- if(cloudSaving.has(section)||!activeUser||!cloudReady)return;
+ if(cloudSaving.has(section)||!activeUser||!cloudReady||becomingLocallyLocked)return;
+ if(navigator.onLine===false){syncIndicator();return}
  if(cloudBlocked.has(section)){cloudFailed.add(section);syncIndicator();return}
  const epoch=cloudEpoch;const userId=activeUser.id;cloudSaving.add(section);syncIndicator();
  while(cloudPending.has(section)&&epoch===cloudEpoch&&activeUser?.id===userId){
@@ -2116,7 +2118,8 @@ async function signOut(){
  await becomingLockedSignOut();
 }
 window.addEventListener('beforeunload',event=>{if(cloudPending.size||cloudSaving.size){event.preventDefault();event.returnValue=''}});
-window.addEventListener('online',()=>{if(activeUser&&cloudPending.size)retrySync()});
+window.addEventListener('online',()=>{if(activeUser&&!becomingLocallyLocked&&cloudPending.size)retrySync()});
+window.addEventListener('offline',()=>{if(activeUser&&!becomingLocallyLocked)syncIndicator()});
 window.addEventListener('storage',event=>{if(activeUser&&event.key===pendingStorageKey(activeUser.id)&&cloudReady){syncStatus('⚠ Another tab has changed unsynced data. Export a backup and refresh before editing further.')}});
 let becomingPasswordRecoveryActive=false;
 function becomingRecoveryLinkDetected(){
