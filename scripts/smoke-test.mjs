@@ -17,3 +17,6 @@ assert.match(html, /Private test copy:/);
 assert.match(html, /initAuth\(\);/);
 console.log(`PASS: ${inlineScripts.length} inline scripts parse, test backend and signup markers verified.`);
 console.log('Real sign-in, email delivery, mobile builds, and runtime behavior have not been tested.');
+
+// Run isolated privacy/storage regression checks alongside syntax smoke tests.
+await import('./privacy-regression-test.mjs');
