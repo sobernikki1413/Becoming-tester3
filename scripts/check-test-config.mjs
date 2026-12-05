@@ -31,6 +31,11 @@ assert.match(html, /trial activation has not been verified for public launch/, '
 assert.equal(pkg.overrides?.tar, '8.1.3', 'Patched tar override must remain enabled');
 assert.match(html, /#screen \.token-grid,#screen \.token-grid\.anniversary-grid/, 'Keepsake grid must use collision-safe layout');
 assert.match(html, /grid-template-columns:minmax\(0,1fr\);gap:16px/, 'Keepsake cards must stack on phone screens');
+assert.ok(html.includes("querySelector('.more-layout')||el('screen')).insertAdjacentHTML('afterbegin'"), 'Meet Nikki must be first in More');
+assert.match(html, /<h3>Explore & Connect<\/h3>/, 'Explore and Connect must have a visible section');
+assert.match(html, /function openLibrary\(type\)/, 'Explore recovery guides must open');
+assert.ok(html.includes('Short readings for your own pace'), 'Explore recovery guides must have usable content');
+assert.ok(html.includes('Peer community rooms and meetings are planned'), 'Unavailable community must be disclosed');
 assert.equal(config.webDir, 'www');
 assert.match(config.appName, /Test/, 'This package must be labelled Test');
 for (const name of ['@capacitor/core','@capacitor/android','@capacitor/ios']) assert.equal(pkg.dependencies[name], pkg.devDependencies?.['@capacitor/cli'] ?? pkg.dependencies['@capacitor/core']);
