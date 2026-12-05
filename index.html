@@ -750,7 +750,7 @@ window.addEventListener('unhandledrejection',function(){var d=document.getElemen
 let activeUser=null;let becomingScholarshipAdmin=false;const encouragement=['You deserve peace, even on difficult days.','You can pause without giving up.','Your progress is bigger than one moment.','You are worthy of kindness, including your own.'];let encouragementIndex=new Date().getDate()%encouragement.length;let journalMode='blank',urgeNeed='',urgeStage=0;let journalPrompts=[];let journalPromptIndex=0;let reflectionDraft='';const settings=()=>{try{return JSON.parse(localStorage.getItem('becoming_preferences_'+(activeUser?.id||'signed_out'))||'{}')}catch{return {}}};function setPref(k,v){localStorage.setItem('becoming_preferences_'+(activeUser?.id||'signed_out'),JSON.stringify({...settings(),[k]:v}));render()}const tabs=[['home','⌂ Home'],['spending','♡ Spending'],['mental','☼ Wellness'],['reflect','✎ Reflect'],['growth','✿ My Growth'],['history','▤ Check-In History'],['membership','◇ Membership'],['more','☼ More']];let page='home',mood='',strategies=[],timer=null;const storageKey=k=>'becoming_cloud_cache_v1_'+(activeUser?.id||'signed_out')+'_'+k;
 const store=k=>{try{return JSON.parse(localStorage.getItem(storageKey(k))||'[]')}catch{return []}};
 function put(k,a){
- if(!activeUser||!cloudReady){alert('Please wait for your private records to load.');return false}
+ if(!activeUser||!cloudReady||becomingLocallyLocked){alert('Unlock your account before saving private records.');return false}
  const prev=cloudPending.get(k),oldCache=localStorage.getItem(storageKey(k));
  if(!queueCloudSave(k,a))return false;
  try{localStorage.setItem(storageKey(k),JSON.stringify(a))}
@@ -1820,22 +1820,57 @@ async function becomingUnlockPrivateScreen(event){
   else await showApp(data.user);
  }catch(e){becomingLocallyLocked=true;becomingApplyPrivacyLock();becomingLockStatus('Could not verify your password. Check the connection and try again; your private screen remains hidden.')}
 }
+
+/* Clear account-bound in-memory UI without removing pending, unsynced, or
+   account-scoped device storage. A failed sign-out retains the privacy lock. */
+function becomingClearAccountView(){
+ cloudEpoch++;
+ const lock=document.getElementById('becoming-private-lock');
+ const guest=document.getElementById('becoming-guest-help');
+ if(guest&&!guest.hidden)window.becomingCloseGuestHelp();
+ document.querySelector('.app').style.display='none';
+ document.querySelector('.bottom').style.display='none';
+ const screen=document.getElementById('screen');if(screen)screen.replaceChildren();
+ const title=document.getElementById('title');if(title)title.textContent='Becoming';
+ const existing=document.querySelectorAll('dialog');existing.forEach(dialog=>{try{if(dialog.open)dialog.close()}catch(e){}dialog.remove()});
+ const status=document.getElementById('cloud-sync-status');if(status)status.style.display='none';
+ if(lock){lock.hidden=true;const pwd=document.getElementById('becoming-lock-password');if(pwd)pwd.value=''}
+ if(typeof stopBreath==='function')stopBreath();
+ if(typeof closeQuickStartGuide==='function')closeQuickStartGuide();
+ // Reset session-only reflections and tools; never clear stored records.
+ reflectionDraft='';mood='';strategies=[];urgeNeed='';urgeStage=0;
+ journalPrompts=[];journalPromptIndex=0;journalMode='blank';
+ beforeBuyAuthorizedUid=null;becomingScholarshipAdmin=false;
+ becomingPrayerSearch='';becomingPrayerCategory='all';
+ cloudReady=false;activeUser=null;becomingLocallyLocked=false;
+ cloudRows.clear();cloudPending.clear();cloudSaving.clear();cloudFailed.clear();cloudBlocked.clear();
+}
+
 async function becomingLockedSignOut(){
  becomingApplyPrivacyLock();becomingLockStatus('Trying to sign out; unsynced work remains on this device.');
  if(!supabaseClient)return becomingLockStatus('Sign-out is unavailable. The screen remains locked locally.');
  try{
   const {error}=await supabaseClient.auth.signOut();if(error)throw error;
-  const uid=activeUser?.id;cloudEpoch++;cloudReady=false;activeUser=null;becomingScholarshipAdmin=false;
-  cloudPending.clear();cloudRows.clear();cloudFailed.clear();cloudBlocked.clear();cloudSaving.clear();
-  if(uid)localStorage.removeItem(becomingLockKey(uid));
-  becomingLocallyLocked=false;document.getElementById('becoming-private-lock').hidden=true;
-  authScreen('login','Signed out. Return on this same device to recover any unsynced entries.');
+  const uid=activeUser?.id;
+  // Keep account-specific lock marker when pending work is waiting on this device.
+  const preserveLock=cloudPending.size||cloudSaving.size||cloudFailed.size;
+  if(uid&&!preserveLock)try{localStorage.removeItem(becomingLockKey(uid))}catch(e){}
+  becomingClearAccountView();
+  authScreen('login','Signed out. Unsynced work was kept on this device for the original account.');
  }catch(e){becomingApplyPrivacyLock();becomingLockStatus('Online sign-out failed. Your private screen remains hidden locally.')}
 }
 
 async function showApp(user){
  const boot=document.getElementById('becoming-boot');if(boot)boot.style.display='none';
- const epoch=++cloudEpoch;activeUser=user;becomingLocallyLocked=becomingLocallyLocked||localStorage.getItem(becomingLockKey(user.id))==='1';beforeBuyAuthorizedUid=null;journalPrompts=[];journalMode='blank';becomingScholarshipAdmin=false;cloudReady=false;cloudRows.clear();cloudPending.clear();cloudFailed.clear();cloudBlocked.clear();cloudSaving.clear();
+ const epoch=++cloudEpoch;
+ // A new account must never inherit the previous account's displayed data or lock flag.
+ if(activeUser&&activeUser.id!==user.id){
+  document.getElementById('screen')?.replaceChildren();
+  reflectionDraft='';mood='';strategies=[];urgeNeed='';urgeStage=0;
+  journalPrompts=[];journalMode='blank';journalPromptIndex=0;
+ }
+ activeUser=user;
+ becomingLocallyLocked=localStorage.getItem(becomingLockKey(user.id))==='1';beforeBuyAuthorizedUid=null;journalPrompts=[];journalMode='blank';becomingScholarshipAdmin=false;cloudReady=false;cloudRows.clear();cloudPending.clear();cloudFailed.clear();cloudBlocked.clear();cloudSaving.clear();
  authPanel.style.display='block';document.querySelector('.app').style.display='none';document.querySelector('.bottom').style.display='none';
  authPanel.innerHTML='<div class="auth-card"><h1>🌊 Becoming</h1><p>Loading your private records…</p><p id="auth-status" role="status"></p></div>';
  if(becomingLocallyLocked)becomingApplyPrivacyLock();
@@ -1866,14 +1901,17 @@ async function showApp(user){
  }catch(e){cloudReady=false;authMessage('Could not safely load your records: '+(e.message||e)+'. No data has been changed. Please refresh to retry.');}
 }
 async function signOut(){
- if(cloudPending.size||cloudSaving.size||cloudFailed.size){alert('Some changes are not synced. Export a backup and retry sync before signing out.');return}
- const {error}=await supabaseClient.auth.signOut();if(error){alert(error.message);return}
- cloudEpoch++;cloudReady=false;activeUser=null;becomingScholarshipAdmin=false;syncStatus('');authScreen('login');
+ if(!activeUser)return;
+ // Hide private content immediately, regardless of network or outstanding sync.
+ becomingLockPrivateScreen();
+ const unsynced=cloudPending.size||cloudSaving.size||cloudFailed.size;
+ if(unsynced){becomingLockStatus('Your screen is hidden. Unsynced changes are saved for this account on this device. Choose Try signing out to end this session.');return}
+ await becomingLockedSignOut();
 }
 window.addEventListener('beforeunload',event=>{if(cloudPending.size||cloudSaving.size){event.preventDefault();event.returnValue=''}});
 window.addEventListener('online',()=>{if(activeUser&&cloudPending.size)retrySync()});
 window.addEventListener('storage',event=>{if(activeUser&&event.key===pendingStorageKey(activeUser.id)&&cloudReady){syncStatus('⚠ Another tab has changed unsynced data. Export a backup and refresh before editing further.')}});
-async function initAuth(){authScreen('login','Connecting securely…');try{if(!window.supabase?.createClient)throw Error('Authentication library did not load. Check your internet connection.');supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);const {data,error}=await supabaseClient.auth.getSession();if(error)throw error;if(data.session?.user)showApp(data.session.user);else authScreen('login');supabaseClient.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY'){authScreen('reset');return}if(event==='SIGNED_IN'&&session?.user&&!activeUser)showApp(session.user);if(event==='SIGNED_OUT'&&activeUser){activeUser=null;authScreen('login')}})}catch(e){authScreen('login','Connection unavailable: '+e.message)}}
+async function initAuth(){authScreen('login','Connecting securely…');try{if(!window.supabase?.createClient)throw Error('Authentication library did not load. Check your internet connection.');supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);const {data,error}=await supabaseClient.auth.getSession();if(error)throw error;if(data.session?.user)showApp(data.session.user);else authScreen('login');supabaseClient.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY'){authScreen('reset');return}if(event==='SIGNED_IN'&&session?.user&&(!activeUser||activeUser.id!==session.user.id))showApp(session.user);if(event==='SIGNED_OUT'&&activeUser){becomingClearAccountView();authScreen('login','Signed out. Any unsynced entries remain in account-specific storage on this device.')}})}catch(e){authScreen('login','Connection unavailable: '+e.message)}}
 // Optional, once-per-device quick start for each signed-in account.
 function closeQuickStartGuide(){
   const dialog=document.getElementById('becoming-quick-start');
