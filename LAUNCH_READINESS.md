@@ -10,7 +10,7 @@ Prepare and test the website and mobile app privately, confirm funding and costs
 ## Membership decisions
 - Free three-day full-access trial (new trials only; honor previously started seven-day trials). No card and no automatic charges by default.
 - Optional paid conversion only with explicit consent, disclosed terms and advance reminder.
-- Provisional price targets: $6.99 per month / $59.99 per year, pending cost review.
+- Provisional annual passes: $19.99 Accessibility, $29.99 Standard, $49.99 Supporter; identical 12-month premium access, no automatic renewal. Pricing remains under review. Payments are disabled in testing. The former $6.99 monthly / $59.99 yearly targets are historical, not current offers.
 - Twelve-month scholarship codes: unique, single-use, no credit card, no automatic renewal.
 - Gifts are distinct from scholarship awards.
 - Expiration returns access to permanently free tools; private records and earned keepsakes stay preserved.
