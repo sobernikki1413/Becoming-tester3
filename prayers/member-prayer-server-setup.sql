@@ -1,8 +1,9 @@
 -- TEST-BRANCH PLAN ONLY. DO NOT RUN against production or current shared Supabase.
 -- No prayer bodies are committed. Load the 49 replacement texts from the private manuscript
 -- through an authorized, separately reviewed admin-only database session.
--- This installation assumes the existing boolean becoming_has_premium_access() function
--- applies to paid, trial, and scholarship memberships. Verify that separately.
+-- This script creates a membership eligibility function based on unexpired trial_ends_at
+-- or premium_until, matching the observed Phoenix Test schema. Scholarship eligibility
+-- must be represented by a valid premium_until; verify this before any deployment.
 begin;
 -- Verified in Phoenix Test schema on December 5, 2026: authenticated users
 -- already have SELECT plus an own-user RLS policy on becoming_memberships.
@@ -49,10 +50,13 @@ grant execute on function public.becoming_read_member_prayer(integer) to authent
 commit;
 
 -- Acceptance tests to execute only in an isolated, authorized Supabase test environment:
--- 0. Read-only schema verification: membership own-user SELECT policy is active and trial_ends_at/premium_until exist.\n-- 1. Anonymous RPC call must fail. No auth role must never see member prayer bodies.
+-- 0. Read-only schema verification: membership own-user SELECT policy is active and trial_ends_at/premium_until exist.
+-- 1. Anonymous RPC call must fail. No auth role must never see member prayer bodies.
 -- 2. Signed-in non-member must see zero rows and receive no body.
 -- 3. Verified paid, trial, and scholarship members may read a seeded fictional prayer.
--- 4. Expired access must lose the ability to read on the next request.\n-- 4a. On missing membership or NULL end dates, fail closed.\n-- 4b. Do not trust premium_source alone as entitlement; only the unexpired timestamps count.
+-- 4. Expired access must lose the ability to read on the next request.
+-- 4a. On missing membership or NULL end dates, fail closed.
+-- 4b. Do not trust premium_source alone as entitlement; only the unexpired timestamps count.
 -- 5. Member requests for #3/#5/#7/#11/#40 must return no member body.
 -- 6. No client roles have INSERT, UPDATE or DELETE privileges.
 -- 7. After authorizing initial content import, ensure all 49 distinct paid prayer IDs
