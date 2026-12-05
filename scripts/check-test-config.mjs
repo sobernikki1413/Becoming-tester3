@@ -20,7 +20,7 @@ assert.ok(html.includes('const shown=tabs;'), 'All eight primary routes must be 
 for (const route of ["'home'","'spending'","'mental'","'reflect'","'growth'","'history'","'membership'","'more'"]) {
  assert.ok(html.includes(route), 'Missing navigation route '+route);
 }
-assert.match(html, /overflow-x:auto!important/, 'Mobile navigation must scroll rather than hide sections');
+assert.match(html, /grid-template-columns:repeat\(4,minmax\(0,1fr\)\)!important/, 'All eight mobile routes must be visible in a two-row grid');
 assert.ok(html.includes("onclick=\"nav('spending')\""), 'Spending must remain reachable from Home');
 assert.match(html, /min-height:48px/, 'Touch targets must be at least 48px high');
 assert.match(html, /#screen textarea\{[\s\S]*?min-height:240px!important/, 'Large accessible writing areas required');
