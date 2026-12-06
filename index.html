@@ -2064,7 +2064,17 @@ async function showMembershipStatus(){
   }
  }catch(e){
   if(!isCurrent())return;
-  status.textContent='Membership status is temporarily unavailable. Your free recovery tools remain available.';
+  status.textContent='Checking Premium access…';
+  try{
+   const {data,error}=await supabaseClient.rpc('becoming_has_premium_access');
+   if(!isCurrent())return;
+   if(error||typeof data!=='boolean')throw Error('Premium access could not be confirmed');
+   status.textContent=data
+    ?'Premium access is active. Plan and trial details are temporarily unavailable.'
+    :'Free access. No active Premium membership or trial was found.';
+  }catch{
+   if(isCurrent())status.textContent='Membership status is temporarily unavailable. Your free recovery tools remain available.';
+  }
  }
 }
 
