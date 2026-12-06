@@ -1620,7 +1620,7 @@ function savePersonalSpiritual(){const title=safeValue('spiritualTitle'),descrip
 function spiritualPersonalList(){const entries=store('favorites').map((x,i)=>({...x,index:i})).filter(x=>x.personalSpiritual);return entries.length?entries.map(x=>`<article class="entry"><p class="spending-overline">${escapeHtml(x.spiritualType||'Personal practice')}</p><h4>${escapeHtml(x.title)}</h4><small>${escapeHtml(x.date||'')}</small><p style="white-space:pre-wrap">${escapeHtml(x.description)}</p><div class="entry-actions">${b('Edit',`editRecord('favorites',${x.index})`,'alt')} ${b('Delete',`del('favorites',${x.index})`,'alt')}</div></article>`).join(''):'<p class="muted">Your personal practices will appear here when you save one.</p>'}
 function spiritualityScreen(){return `<div class="hero"><h3>Make room for what gives you strength.</h3><p>Prayer, meditation, personal rituals, and simple moments of meaning. Follow the path that feels right to you.</p></div><div class="soft-note">You do not need to follow a religion or believe in a higher power to use this space. Every practice is optional, and none is a requirement for recovery.</div><div class="section-heading"><div><p class="spending-overline">Begin anywhere</p><h3>Explore a practice</h3></div><p>Open any card for a short, step-by-step exercise.</p></div><div class="spiritual-grid">${spiritualLibrary.map(spiritualPracticeCard).join('')}</div><p id="spiritual-status" class="inline-message" role="status"></p><div class="card personal-practice-card"><p class="spending-overline">Your own words matter</p><h3>Create a personal practice</h3><p>Write a prayer, affirmation, meditation, intention, or ritual. Only you can see your saved words in your private account.</p><label for="spiritualType">Type of practice</label><select id="spiritualType"><option>Prayer</option><option>Affirmation</option><option>Meditation</option><option>Spiritual practice</option><option>Reflection</option><option>Other / personal</option></select><label for="spiritualTitle">Your title</label><input id="spiritualTitle" maxlength="180" placeholder="A practice that helps me feel grounded"><label for="spiritualText">Write in your own words</label><textarea id="spiritualText" rows="5" placeholder="What would you like to remember or return to?"></textarea><div class="entry-actions">${b('Save my practice','savePersonalSpiritual()','soft')}</div></div><div class="card"><h3>My personal prayers & practices</h3><p>Reread, edit, or remove your entries whenever you choose.</p>${spiritualPersonalList()}</div><div class="card"><h3>More support when you need it</h3><p>Prefer a breathing countdown or grounding exercise? They're in Emotional Wellness.</p>${b('Open Wellness',"nav('mental')",'alt')} ${b('My Favorites',"nav('more')",'alt')}</div>`}
 
-render=function(){if(page==='history'){menu();el('title').textContent='My Days';el('screen').innerHTML=`<div class="hero"><h3>Your check-ins</h3><p>Your reflections, whenever you want to revisit them.</p></div><div class="card">${b('New check-in',"nav('checkin')")}</div>${checkinHistoryRows()}`;polishPage();return}if(extraTitles[page]){menu();el('title').textContent=extraTitles[page];el('screen').innerHTML=({toolbox:toolboxScreen,letters:lettersScreen,beforebuy:buyScreen,overviews:overviewScreen,support:supportScreen,spirituality:spiritualityScreen,prayers:becomingPrayerLibrary,creator:creatorScreen})[page]();polishPage();return}originalRender();if(page==='home'){el('screen').insertAdjacentHTML('beforeend',`<div class="card"><h3>My Days</h3><p>View and manage your past check-ins.</p>${b('View check-ins',"nav('history')")}</div>`);el('screen').insertAdjacentHTML('beforeend',`<div class="card"><h3>My Recovery Toolbox</h3><p>Your favorite ways to cope, right when you need them.</p>${b('Open my toolbox',"featureNav('toolbox')")}</div>`)}if(page==='more'){(el('screen').querySelector('.more-layout')||el('screen')).insertAdjacentHTML('afterbegin',`<div class="card creator-invite"><p class="spending-overline">THE STORY BEHIND BECOMING</p><h3>Meet Nikki — The Heart Behind Becoming</h3><p>How one difficult year, three years of sobriety, and a search for the right kind of support led to creating Becoming.</p>${b('Read Nikki’s story',"featureNav('creator')",'soft')}</div>`);el('screen').insertAdjacentHTML('beforeend',`<div class="card"><h3>Account</h3><dl><dt>Username</dt><dd>${escapeHtml(String(activeUser?.user_metadata?.username||'').trim().toLowerCase()||'Unavailable')}</dd><dt>Email</dt><dd>${escapeHtml(activeUser?.email||'Unavailable')}</dd></dl>${b('Sign out','signOut()','alt')}</div>`)}if(page==='spending'){el('screen').insertAdjacentHTML('beforeend',`<div class="card"><h3>More spending recovery tools</h3><div class="feature-links">${b('Before You Buy',"openBeforeBuy()")} ${b('My recovery letter',"featureNav('letters')",'soft')} ${b('My Recovery Toolbox',"featureNav('toolbox')",'alt')}</div></div>`)}if(page==='growth'){el('screen').insertAdjacentHTML('beforeend',`<div class="card"><h3>Recovery overviews</h3><p>Reflect on your week, month, and year at your own pace.</p>${b('View my overviews',"featureNav('overviews')")}</div>`)}if(page==='mental'){el('screen').insertAdjacentHTML('beforeend',`<div class="card"><h3>Support from your own words</h3>${b('Read my recovery letter',"featureNav('letters')",'soft')} ${b('My Recovery Toolbox',"featureNav('toolbox')",'alt')}</div>`)}polishPage()}
+render=function(){if(page==='history'){menu();el('title').textContent='My Days';el('screen').innerHTML=`<div class="hero"><h3>Your check-ins</h3><p>Your reflections, whenever you want to revisit them.</p></div><div class="card">${b('New check-in',"nav('checkin')")}</div>${checkinHistoryRows()}`;polishPage();return}if(extraTitles[page]){menu();el('title').textContent=extraTitles[page];el('screen').innerHTML=({toolbox:toolboxScreen,letters:lettersScreen,beforebuy:buyScreen,overviews:overviewScreen,support:supportScreen,spirituality:spiritualityScreen,prayers:becomingPrayerLibrary,creator:creatorScreen})[page]();polishPage();return}originalRender();if(page==='home'){el('screen').insertAdjacentHTML('beforeend',`<div class="card"><h3>My Days</h3><p>View and manage your past check-ins.</p>${b('View check-ins',"nav('history')")}</div>`);el('screen').insertAdjacentHTML('beforeend',`<div class="card"><h3>My Recovery Toolbox</h3><p>Your favorite ways to cope, right when you need them.</p>${b('Open my toolbox',"featureNav('toolbox')")}</div>`)}if(page==='more'){(el('screen').querySelector('.more-layout')||el('screen')).insertAdjacentHTML('afterbegin',`<div class="card creator-invite"><p class="spending-overline">THE STORY BEHIND BECOMING</p><h3>Meet Nikki — The Heart Behind Becoming</h3><p>How one difficult year, three years of sobriety, and a search for the right kind of support led to creating Becoming.</p>${b('Read Nikki’s story',"featureNav('creator')",'soft')}</div>`);el('screen').insertAdjacentHTML('beforeend',`<div class="card"><h3>Account</h3><dl><dt>Username</dt><dd>${escapeHtml(String(activeUser?.user_metadata?.username||'').trim().toLowerCase()||'Unavailable')}</dd><dt>Email</dt><dd>${escapeHtml(activeUser?.email||'Unavailable')}</dd></dl>${b('Sign out','signOut()','alt')} ${b('Delete account','becomingOpenAccountDeletion()','alt')}</div>`)}if(page==='spending'){el('screen').insertAdjacentHTML('beforeend',`<div class="card"><h3>More spending recovery tools</h3><div class="feature-links">${b('Before You Buy',"openBeforeBuy()")} ${b('My recovery letter',"featureNav('letters')",'soft')} ${b('My Recovery Toolbox',"featureNav('toolbox')",'alt')}</div></div>`)}if(page==='growth'){el('screen').insertAdjacentHTML('beforeend',`<div class="card"><h3>Recovery overviews</h3><p>Reflect on your week, month, and year at your own pace.</p>${b('View my overviews',"featureNav('overviews')")}</div>`)}if(page==='mental'){el('screen').insertAdjacentHTML('beforeend',`<div class="card"><h3>Support from your own words</h3>${b('Read my recovery letter',"featureNav('letters')",'soft')} ${b('My Recovery Toolbox',"featureNav('toolbox')",'alt')}</div>`)}polishPage()}
 // Recovery overviews are already included in keys for export/restore. No duplicate entries needed.
 
 
@@ -1710,6 +1710,7 @@ function authScreen(mode='login',message=''){
   const boot=document.getElementById('becoming-boot');if(boot)boot.style.display='none';
   document.querySelector('.app').style.display='none';document.querySelector('.bottom').style.display='none';authPanel.style.display='block';
   const register=mode==='signup',reset=mode==='reset';
+  if(!message&&!register&&!reset&&becomingDeletionLink())message='Sign in to the account you want to delete. Then choose Delete account under More → Account.';
   authPanel.innerHTML=`<div class="auth-card"><div class="auth-kicker">🌊 Becoming · TEST VERSION</div><p role="note" style="font-weight:600">Private test copy: use fictional data only. Do not make real payments or donations.</p><h1>${reset?'Reset password':register?'Create your account':'Welcome back'}</h1><p>Your Spending Recovery Companion</p><p class="auth-sub">${reset?'Choose a new password.':register?'A gentle space to begin again.':'Your journey, your pace.'}</p><button type="button" class="guest-help-start" id="guest-help-login-button" onclick="becomingOpenGuestHelp()">♡ Help Me Now — no sign-in needed</button><form id="auth-form">${register?'<label for="auth-username">Display name (3–24 letters, numbers or underscores)</label><input id="auth-username" type="text" minlength="3" maxlength="24" pattern="[a-zA-Z0-9_]{3,24}" autocomplete="nickname" required>':''}<label for="auth-email">Email</label><input id="auth-email" type="email" autocomplete="email" required ${reset?'disabled':''}><label for="auth-password">${reset?'New password':'Password'}</label><input id="auth-password" type="password" minlength="8" autocomplete="${register||reset?'new-password':'current-password'}" required><button type="button" class="btn alt" style="width:auto;margin-top:8px;padding:9px 13px" aria-pressed="false" onclick="const p=document.getElementById('auth-password');const show=p.type==='password';p.type=show?'text':'password';this.textContent=show?'Hide password':'Show password';this.setAttribute('aria-pressed',String(show))">Show password</button>${register?'<label for="auth-password-confirm">Confirm password</label><input id="auth-password-confirm" type="password" minlength="8" autocomplete="new-password" required><label class="auth-age-check" style="display:flex;align-items:flex-start;gap:10px;margin:14px 0"><input id="auth-age-confirm" type="checkbox" required style="width:auto;margin-top:4px"><span>I confirm I am at least 13 years old.</span></label>':''}<button class="btn" type="submit">${reset?'Save new password':register?'Sign up':'Log in'}</button></form><p id="auth-status" role="status">${escapeHtml(message)}</p><div class="auth-links">${reset?'<button type="button" onclick="authScreen(\'login\')">Back to sign in</button>':`<button onclick="authScreen('${register?'login':'signup'}')">${register?'Already have an account? Log in':'Create an account'}</button>`}${!reset?'<button onclick="sendReset()">Forgot password?</button><button onclick="showPublicCreator()">Meet the creator</button>':''}</div><p class="auth-note">Email confirmation is required. Your saved entries sync with your private account when connected. Keep a backup of previous browser-only entries.</p><div class="card" style="margin:18px 0;text-align:center"><h3>Help Bring Becoming to Life</h3><p>Becoming is currently a website, and I'm working toward turning it into a mobile app so more people can carry this recovery support with them. Fundraising is disabled in this test build. Please do not send money based on this preview.</p><p><strong>Our first fundraising goal: $600</strong></p><div class="becoming-fundraising-wave" role="img" aria-label="Mobile app fundraising: $50 donated toward $600, 8.3 percent funded"><div class="becoming-wave-water" aria-hidden="true"><svg viewBox="0 0 320 52" preserveAspectRatio="none"><path d="M0 18 Q20 2 40 18 T80 18 T120 18 T160 18 T200 18 T240 18 T280 18 T320 18 V52 H0 Z" fill="#3a9cb5"/><path d="M0 18 Q20 2 40 18 T80 18 T120 18 T160 18 T200 18 T240 18 T280 18 T320 18" fill="none" stroke="#c8f3f8" stroke-width="3"/></svg></div><div class="becoming-wave-label"><strong>$50 of $600 raised</strong><span>8.3% funded</span></div></div><p class="muted" style="font-size:13px">Fundraising progress is updated manually when donations are confirmed. Membership payments are separate from donations.</p><p><span class="btn alt" role="note">Donations disabled in test build</span></p><p class="muted" style="font-size:13px">No payments or donations are accepted in this test build.</p></div></div>`;
   document.getElementById('auth-form').addEventListener('submit',async event=>{
  event.preventDefault();
@@ -2351,11 +2352,73 @@ async function showApp(user){
     localStorage.setItem(storageKey(section),JSON.stringify(pending.records));
    }else localStorage.setItem(storageKey(section),JSON.stringify(bySection.get(section)||[]));
   }
-  cloudReady=true;authPanel.style.display='none';document.querySelector('.app').style.removeProperty('display');document.querySelector('.bottom').style.display='';page='home';if(becomingLocallyLocked){becomingApplyPrivacyLock()}else{render();syncIndicator()}becomingAdminCheck(epoch);
+  cloudReady=true;authPanel.style.display='none';document.querySelector('.app').style.removeProperty('display');document.querySelector('.bottom').style.display='';page='home';if(becomingLocallyLocked){becomingApplyPrivacyLock()}else{
+   if(becomingDeletionLink())page='more';
+   render();syncIndicator();
+  }becomingAdminCheck(epoch);
   if(savedPending.size)alert('Earlier unsynced changes were recovered on this device. Export a backup first, then retry syncing or review and merge a conflict in More & Settings.');
   else if(cloudBlocked.size)alert('Duplicate cloud records need review before editing those sections. Export a backup first.');
  }catch(e){cloudReady=false;authMessage('Could not safely load your records: '+(e.message||e)+'. No data has been changed. Please refresh to retry.');}
 }
+function becomingDeletionLink(){
+ return new URLSearchParams(location.search).get('delete-account')==='1';
+}
+
+function becomingOpenAccountDeletion(){
+ if(!activeUser||!supabaseClient||becomingLocallyLocked)return;
+ const dialog=document.createElement('dialog');
+ dialog.className='edit-dialog';
+ dialog.setAttribute('aria-labelledby','becoming-delete-title');
+ dialog.innerHTML='<form><h3 id="becoming-delete-title">Delete your Becoming account</h3><p>This permanently deletes your login and saved recovery records. Export a backup first if you want to keep a copy.</p><label for="becoming-delete-password">Current password</label><input id="becoming-delete-password" type="password" autocomplete="current-password" required><p role="status"></p><div class="entry-actions"><button type="button" class="btn alt">Cancel</button><button type="submit" class="btn">Permanently delete account</button></div></form>';
+ const form=dialog.querySelector('form');
+ const cancel=form.querySelector('button[type="button"]');
+ const submit=form.querySelector('button[type="submit"]');
+ const password=form.querySelector('input');
+ const status=form.querySelector('[role="status"]');
+ const account=activeUser.id;
+ cancel.addEventListener('click',()=>dialog.close());
+ dialog.addEventListener('cancel',event=>{if(submit.disabled)event.preventDefault()});
+ dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+ form.addEventListener('submit',async event=>{
+  event.preventDefault();
+  if(submit.disabled||activeUser?.id!==account||becomingLocallyLocked)return;
+  const confirmation=password.value;
+  password.value='';
+  cancel.disabled=submit.disabled=true;
+  status.textContent='Verifying and deleting your account…';
+  try{
+   const {data,error}=await supabaseClient.auth.getSession();
+   const session=data?.session;
+   if(error||session?.user?.id!==account||!session.access_token||activeUser?.id!==account||becomingLocallyLocked)throw Error('session');
+   const result=await supabaseClient.functions.invoke('delete-account',{
+    headers:{Authorization:'Bearer '+session.access_token},
+    body:{password:confirmation}
+   });
+   if(result.error||result.data?.deleted!==true){
+    status.textContent=result.error?.context?.status===401
+     ?'Your password or session could not be verified. Sign in again if needed, then retry.'
+     :'Deletion could not be confirmed. Please try again or contact Becoming support.';
+    return;
+   }
+   let deviceCleared=true;
+   try{
+    for(const section of cloudSections)localStorage.removeItem('becoming_cloud_cache_v1_'+account+'_'+section);
+    localStorage.removeItem(pendingStorageKey(account));
+    localStorage.removeItem(becomingLockKey(account));
+   }catch{deviceCleared=false}
+   dialog.close();
+   if(activeUser?.id!==account)return;
+   becomingClearAccountView();
+   await supabaseClient.auth.signOut({scope:'local'}).catch(()=>{});
+   if(!activeUser)authScreen('login',deviceCleared?'Your Becoming account was deleted.':'Your Becoming account was deleted. Clear this app’s local storage to remove any remaining device data.');
+  }catch{
+   status.textContent='Deletion could not be confirmed. Check your connection and sign-in before trying again.';
+  }finally{cancel.disabled=submit.disabled=false}
+ });
+ document.body.append(dialog);
+ dialog.showModal();
+}
+
 async function signOut(){
  if(!activeUser)return;
  // Hide private content immediately, regardless of network or outstanding sync.
