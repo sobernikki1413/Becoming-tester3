@@ -6,7 +6,7 @@
 - Project: Becoming Phoenix Test (Supabase ref `aqoaugennciniiwyduxd`).
 - GitHub branch: `mobile-phoenix-test-20261203` only.
 - No paid purchases, no changes to live/main, no access to genuine members.
-- Protected prayer storage: 49 replacement texts. Free prayers: #3, #5, #7, #11 and #40.
+- Protected prayer storage: all 49 ORIGINAL approved texts from uploaded Becoming-Original-54-Prayers.md, verified exact against the manuscript on December 7, 2026. Free ORIGINAL prayers: #3, #5, #7, #11 and #40, all verified exact in the test-branch app. Prayer #12 corrected ending verified.
 - Create test accounts only with addresses owned by the tester, a test-only password, and Supabase's supported Auth signup/admin interface. Never directly insert into `auth.users`.
 - Mark fictional accounts so they can be identified for approved cleanup. Never reuse real member addresses.
 
@@ -29,11 +29,14 @@
 - Authenticated role with no identity: premium eligibility false, zero protected texts visible.
 - Authenticated role with a fictional UUID and no membership: premium eligibility false, zero protected texts visible.
 - Membership date logic: seven fictional scenarios pass.
-- Imported collection: 49 unique protected prayers, none of five free IDs.
+- Original approved collection restored: all 49 protected texts independently matched source word-for-word (formatting asterisks excluded); the five free texts also matched exactly.
+- #12 corrected ending preserved: “May I never confuse being alone in a moment with being unworthy of love.”
+- Protected paid text remains absent from public GitHub branch head and bundled app HTML.
 - Supabase permissions: anonymous RPC access denied; signed-in users have read-only table privilege gated by RLS.
 
 ## Important limitations
 - Supabase connector currently exposes SQL and administration but no supported Auth signup/admin-create-user action; do not insert directly into Auth's database tables.
 - Creating an actual test account requires a supported Auth UI/API and a deliverable test email under tester control.
 - Membership acceptance tests have not yet been executed with authenticated test accounts.
-- The replacement prayers are newly written drafts, not the previously approved originals; final wording review remains outstanding.
+- The uploaded original approved manuscript is the authoritative wording source. Never replace these with earlier drafts. Do not publish the 49 protected texts in public GitHub or web bundles.
+- Real authenticated eligible member positive access and mobile end-to-end reading remain UNVERIFIED; do not deploy live until these are tested.
