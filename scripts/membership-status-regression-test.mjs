@@ -72,4 +72,6 @@ r=await simulate({status:{premium_until:future},changedEpoch:true});
 assert.doesNotMatch(r.message,/Premium membership active/);
 
 assert.match(html,/const becomingMembershipMutationsEnabled=false;/,'Payment and trial mutations remain disabled');
-console.log('PASS: 11 isolated membership-status scenarios; no network calls, payment changes, or real accounts.');
+assert.doesNotMatch(html,/becoming_cancel_manual_membership|async function becomingCancelMembership\(/,'Unimplemented legacy manual cancellation must not be present');
+assert.match(html,/Membership cancellation will use the approved payment provider/,'Cancel message must explain pending compliant flow');
+console.log('PASS: 11 isolated membership-status scenarios and cancellation-safety guards; no network calls, payment changes, or real accounts.');
