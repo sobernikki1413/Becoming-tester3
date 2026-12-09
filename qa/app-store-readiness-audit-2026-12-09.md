@@ -34,3 +34,19 @@ F. Configure non-test release identities, signing and builds, beta test on Andro
 ## Guardrails
 
 Do not change production site, real user accounts/data, payments, or release binaries without user authorization. This audit does **not** establish App Store approval readiness and does **not** assert a successful workflow run.
+
+## Membership RPC inspection — December 9, 2026
+
+Read-only Phoenix Test query confirmed:
+
+| Required RPC | Installed | Authenticated EXECUTE | Anonymous EXECUTE |
+|---|---|---|---|
+| `becoming_has_premium_access()` | Yes | Yes | No |
+| `becoming_read_member_prayer(integer)` | Yes | Yes | No |
+| `becoming_start_trial()` | Yes | Yes | No |
+| `becoming_my_membership_status()` | **No** | No | No |
+| `becoming_cancel_manual_membership()` | **No** | No | No |
+
+The UI has a read-only fallback via `becoming_has_premium_access()` when membership status fails, but it cannot show accurate subscription/trial dates without the missing function. The trial/cancel buttons are explicitly disabled in the test build; keep them disabled. No account records or memberships were changed in this inspection. The trial function is SECURITY DEFINER, uses `auth.uid()` and implements a three-day trial; a proper code-security and end-to-end test must precede enabling UI. The existing cancel copy references historical manual Cash App membership and requires review against the latest pricing and mobile app purchase rules.
+
+**Next engineering unit:** Design and review a narrowly scoped member-owned status RPC and a compliant cancellation pathway. Do not silently install or enable anything that changes actual member entitlements or billing. A read-only repeatable check is in `qa/membership-read-only-readiness.sql`.
