@@ -81,5 +81,7 @@ assert.doesNotMatch(html,/becoming_cancel_manual_membership|async function becom
 assert.match(html,/Membership cancellation will use the approved payment provider/,'Cancel message must explain pending compliant flow');
 assert.equal((html.match(/onclick="previewBecomingTier\('/g)||[]).length,6,'Six tier price preview controls expected');
 assert.match(html,/function previewBecomingTier\(tier,period\)/,'Tier preview handler required');
+assert.match(html,/rpc\('becoming_membership_price_quote'/,'Tier preview must verify read-only price against Phoenix server');
+assert.match(html,/data\?\.test_only!==true\|\|serverPrice!==expected/,'Client must reject mismatched server quotes');
 assert.match(html,/Preview only: no payment, badge, subscription or access change/,'Previews must not imply purchase');
 console.log('PASS: 13 isolated membership-status scenarios, six tier previews and cancellation-safety guards; no network calls, payment changes, or real accounts.');
