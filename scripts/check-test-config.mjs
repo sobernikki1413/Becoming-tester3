@@ -56,6 +56,14 @@ for (const name of ['@capacitor/core','@capacitor/android','@capacitor/ios']) as
 assert.doesNotMatch(html,/display:grid!important;grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/,'Mobile navigation must respect inline hidden state');
 assert.match(html,/function becomingConfirmLeaveWriting\(/,'Unsaved writing navigation guard required');
 assert.match(html,/const becomingMembershipMutationsEnabled=false;/,'Test trial and cancellation must remain disabled');
+const membershipSql=fs.readFileSync('qa/member-owned-status-rpc.sql','utf8');
+assert.match(membershipSql,/security invoker/i,'Membership status RPC must run as invoker');
+assert.match(membershipSql,/where m\.user_id = \(select auth\.uid\(\)\)/,'Membership status must require caller ownership');
+assert.match(membershipSql,/revoke all on function public\.becoming_my_membership_status\(\) from public, anon, authenticated/,'Anonymous status calls must be blocked');
+assert.match(membershipSql,/grant execute on function public\.becoming_my_membership_status\(\) to authenticated/,'Signed-in status check must be available');
+assert.doesNotMatch(membershipSql,/\b(insert|update|delete)\s+(into\s+)?public\./i,'Status function must not mutate data');
+assert.match(html,/rpc\('becoming_my_membership_status'\)/,'App must use protected membership status RPC');
+
 assert.match(html,/data-guest-inert/,'Guest support must isolate background controls');
 assert.match(html,/for="becoming-backup-restore"/,'Restore picker must have a label');
 assert.match(html,/for="gratitude"/,'Gratitude must have a label');
