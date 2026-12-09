@@ -51,6 +51,10 @@ assert.match(r.message,/Premium trial is active/);
 
 r=await simulate({status:{trial_started_at:null,trial_ends_at:null,trial_used:false,premium_until:future,premium_source:'scholarship'}});
 assert.match(r.message,/Premium membership active/);
+r=await simulate({status:{premium_until:future,plan_tier:'accessibility',plan_period:'annual'}});
+assert.match(r.message,/Accessibility \(annual\) — Premium membership active/);
+r=await simulate({status:{premium_until:future,plan_tier:'untrusted',plan_period:'annual'}});
+assert.doesNotMatch(r.message,/untrusted|undefined/);
 
 r=await simulate({status:{trial_started_at:past,trial_ends_at:past,trial_used:true,premium_until:null}});
 assert.match(r.message,/trial has already been used/);
@@ -78,4 +82,4 @@ assert.match(html,/Membership cancellation will use the approved payment provide
 assert.equal((html.match(/onclick="previewBecomingTier\('/g)||[]).length,6,'Six tier price preview controls expected');
 assert.match(html,/function previewBecomingTier\(tier,period\)/,'Tier preview handler required');
 assert.match(html,/Preview only: no payment, badge, subscription or access change/,'Previews must not imply purchase');
-console.log('PASS: 11 isolated membership-status scenarios, six tier previews and cancellation-safety guards; no network calls, payment changes, or real accounts.');
+console.log('PASS: 13 isolated membership-status scenarios, six tier previews and cancellation-safety guards; no network calls, payment changes, or real accounts.');
