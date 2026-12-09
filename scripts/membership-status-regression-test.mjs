@@ -75,4 +75,7 @@ assert.match(html,/const becomingMembershipMutationsEnabled=false;/,'Paid and ca
 assert.match(html,/const becomingPhoenixTrialEnabled=true;/,'No-card test trial is enabled only in the test app');
 assert.doesNotMatch(html,/becoming_cancel_manual_membership|async function becomingCancelMembership\(/,'Unimplemented legacy manual cancellation must not be present');
 assert.match(html,/Membership cancellation will use the approved payment provider/,'Cancel message must explain pending compliant flow');
-console.log('PASS: 11 isolated membership-status scenarios and cancellation-safety guards; no network calls, payment changes, or real accounts.');
+assert.equal((html.match(/onclick="previewBecomingTier\('/g)||[]).length,6,'Six tier price preview controls expected');
+assert.match(html,/function previewBecomingTier\(tier,period\)/,'Tier preview handler required');
+assert.match(html,/Preview only: no payment, badge, subscription or access change/,'Previews must not imply purchase');
+console.log('PASS: 11 isolated membership-status scenarios, six tier previews and cancellation-safety guards; no network calls, payment changes, or real accounts.');
