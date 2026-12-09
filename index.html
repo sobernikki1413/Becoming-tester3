@@ -2058,7 +2058,10 @@ async function showMembershipStatus(){
   const premiumUntil=membership.premium_until?new Date(membership.premium_until):null;
   const trialEnds=membership.trial_ends_at?new Date(membership.trial_ends_at):null;
   if(premiumUntil&&!Number.isNaN(premiumUntil.getTime())&&premiumUntil>new Date()){
-   status.textContent='Premium membership active through '+dateString(membership.premium_until)+'. Your recovery records remain yours.';
+   const tierLabels={accessibility:'Accessibility',standard:'Standard',supporter:'Supporter'};
+   const verifiedTier=Object.prototype.hasOwnProperty.call(tierLabels,membership.plan_tier)&&['monthly','annual'].includes(membership.plan_period)
+    ?tierLabels[membership.plan_tier]+' ('+membership.plan_period+') — ':'';
+   status.textContent=verifiedTier+'Premium membership active through '+dateString(membership.premium_until)+'. Your recovery records remain yours.';
   }else if(trialEnds&&!Number.isNaN(trialEnds.getTime())&&trialEnds>new Date()){
    status.textContent='Your Premium trial is active through '+dateString(membership.trial_ends_at)+'. No automatic billing is enabled.';
   }else if(membership.trial_used){
