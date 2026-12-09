@@ -27,7 +27,9 @@ assert.match(html, /#screen textarea\{[\s\S]*?min-height:240px!important/, 'Larg
 assert.equal(html.includes('Planned prices: $6.99/month or $59.99/year'),false,'Retired monthly price must not be presented');
 assert.equal(html.includes('Current Cash App payments are one-time'), false, 'Membership copy must not imply test payments are active');
 assert.equal(html.includes('Optional automatic renewals are planned'), false, 'Membership copy must reflect the approved one-time annual pass proposal');
-assert.match(html, /trial activation has not been verified for public launch/, 'Trial status should not be misrepresented as disabled or launch-verified');
+assert.match(html, /not verified for public launch/, 'Trial must not be described as production approved');
+assert.match(html, /const becomingPhoenixTrialEnabled=true;/, 'Isolated test trial must be flagged explicitly');
+assert.match(html, /onclick="becomingStartTrial\(\)"/, 'Phoenix Test trial control must be connected');
 assert.equal(pkg.overrides?.tar, '8.1.3', 'Patched tar override must remain enabled');
 assert.match(html, /#screen \.token-grid,#screen \.token-grid\.anniversary-grid/, 'Keepsake grid must use collision-safe layout');
 assert.match(html, /grid-template-columns:minmax\(0,1fr\);gap:16px/, 'Keepsake cards must stack on phone screens');
@@ -55,7 +57,7 @@ for (const name of ['@capacitor/core','@capacitor/android','@capacitor/ios']) as
 // Guard the QA repairs; these are source checks, not browser tests.
 assert.doesNotMatch(html,/display:grid!important;grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/,'Mobile navigation must respect inline hidden state');
 assert.match(html,/function becomingConfirmLeaveWriting\(/,'Unsaved writing navigation guard required');
-assert.match(html,/const becomingMembershipMutationsEnabled=false;/,'Test trial and cancellation must remain disabled');
+assert.match(html,/const becomingMembershipMutationsEnabled=false;/,'Paid membership and cancellation mutations must remain disabled');
 const membershipSql=fs.readFileSync('qa/member-owned-status-rpc.sql','utf8');
 assert.match(membershipSql,/security invoker/i,'Membership status RPC must run as invoker');
 assert.match(membershipSql,/where m\.user_id = \(select auth\.uid\(\)\)/,'Membership status must require caller ownership');
