@@ -26,7 +26,8 @@ assert.doesNotMatch(worker,/recovery_records|becoming_unsynced_v2_/,'Offline wor
 assert.ok(worker.includes("request.headers.has('Authorization')"),'Authenticated requests must bypass public cache');
 assert.ok(worker.includes("if(url.search!==''||"),'Query variants must bypass public cache');
 assert.ok(worker.includes('status:503'),'Missing offline shell must return an explicit fallback');
-assert.ok(html.includes('const becomingMembershipMutationsEnabled=false;'),'Trial and cancellation must remain disabled');
+assert.ok(html.includes('const becomingMembershipMutationsEnabled=false;'),'Payments and cancellation must remain disabled');
+assert.ok(html.includes('const becomingPhoenixTrialEnabled=true;'),'Test trial must have explicit gate');
 for(const [i,m] of [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
  .filter(([,attrs])=>!/\bsrc\s*=/.test(attrs)).entries()){
  new vm.Script(m[2],{filename:'prepared-inline-'+(i+1)});
