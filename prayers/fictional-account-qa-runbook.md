@@ -40,3 +40,12 @@
 - Membership acceptance tests have not yet been executed with authenticated test accounts.
 - The uploaded original approved manuscript is the authoritative wording source. Never replace these with earlier drafts. Do not publish the 49 protected texts in public GitHub or web bundles.
 - Real authenticated eligible member positive access and mobile end-to-end reading remain UNVERIFIED; do not deploy live until these are tested.
+
+## Three-day trial validation — 2026-12-09
+- Test branch UI has an explicit Phoenix-only trial gate and a working button wired to `becoming_start_trial`; payment mutation gate remains disabled.
+- Live Supabase Phoenix Test metadata confirms `becoming_start_trial()` is installed, EXECUTE permitted for authenticated role, and denied for anonymous role.
+- Live SQL test attempted the trial with no signed-in user under an authenticated role inside a read-only transaction. Server rejected it with `P0001: Sign in to start a trial`. No membership was created.
+- Existing own-user membership RLS and read-only membership-status RPC confirmed.
+- GitHub Actions push workflow run `48305826252` was **pending**, not passed, when checked. No job results were available.
+- No actual authenticated fictional account was created; **positive activation, expiration, and protected-prayer read remain unverified**. Supabase connector has no supported Auth user-creation action, and manual modification of `auth.users` is prohibited.
+- Do not label this feature fully tested or deploy the test branch to production until real-account end-to-end checks and review are complete.
