@@ -2032,12 +2032,28 @@ async function becomingStartTrial(){if(!becomingPhoenixTrialEnabled||becomingTri
  }
 }
 const becomingTierPreviewPrices=Object.freeze({accessibility:Object.freeze({monthly:'$2.99',annual:'$19.99'}),standard:Object.freeze({monthly:'$3.99',annual:'$29.99'}),supporter:Object.freeze({monthly:'$6.99',annual:'$49.99'})});
-function previewBecomingTier(tier,period){
+async function previewBecomingTier(tier,period){
  const out=el('becoming-tier-preview-result');if(!out)return;
  if(!Object.prototype.hasOwnProperty.call(becomingTierPreviewPrices,tier)||!['monthly','annual'].includes(period))return;
- const price=becomingTierPreviewPrices[tier][period];
- out.textContent=tier[0].toUpperCase()+tier.slice(1)+' — '+price+(period==='monthly'?' per month (proposed recurring)':' for 12 months (proposed nonrenewing)')+'. Same Premium features as every tier. Preview only: no payment, badge, subscription or access change.';
+ if(!activeUser||!supabaseClient){out.textContent='Sign in to verify this test price. No checkout is available.';return;}
+ const uid=activeUser.id,epoch=cloudEpoch;
+ const current=()=>activeUser?.id===uid&&cloudEpoch===epoch&&out.isConnected;
+ out.textContent='Checking proposed price…';
+ try{
+  const {data,error}=await supabaseClient.rpc('becoming_membership_price_quote',{p_tier:tier,p_period:period});
+  if(!current())return;
+  if(error)throw error;
+  const expected=becomingTierPreviewPrices[tier][period];
+  const serverPrice=typeof data?.amount_cents==='number'?'$'+(data.amount_cents/100).toFixed(2):null;
+  if(data?.tier!==tier||data?.period!==period||data?.currency!=='USD'||data?.test_only!==true||serverPrice!==expected){
+   out.textContent='Price verification failed. No payment or membership change occurred.';return;
+  }
+  out.textContent=tier[0].toUpperCase()+tier.slice(1)+' — '+serverPrice+(period==='monthly'?' per month (proposed recurring)':' for 12 months (proposed nonrenewing)')+'. Same Premium features. Preview only: no payment, badge, subscription or access change.';
+ }catch(e){
+  if(current())out.textContent='Price verification unavailable. No checkout or membership change occurred.';
+ }
 }
+
 async function showMembershipStatus(){
  const status=el('becoming-plan-status');
  if(!status)return;
