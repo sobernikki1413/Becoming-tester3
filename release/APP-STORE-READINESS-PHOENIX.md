@@ -1,0 +1,44 @@
+# Becoming — App Store launch readiness (Phoenix Test planning and QA)
+
+Updated: 2026-12-12. **Not a declaration of release readiness.** Only work in `mobile-phoenix-test-20261203` and isolated Phoenix Test resources unless the owner expressly authorizes deployment. Live website, live Stripe, production Supabase and real members are out of scope.
+
+## Owner's goal
+Prepare a functioning release-quality iOS app, Android app and website so that the remaining owner steps are developer-account enrollment/payment, identity and business verification, required store testing, and final review/submission. Store approval cannot be guaranteed, and store-related tasks cannot all be completed before developer accounts exist.
+
+## Approved pricing direction (proposal to validate before launch)
+- Single monthly Premium subscription: USD 4.99, recurring until canceled.
+- Single annual Premium pass: USD 39.99, a single payment for 12 months, **no automatic renewal**; end-date enforced on the backend, purchase can be repeated deliberately.
+- Free 3-day no-card trial and permanently free essential recovery support.
+- Separate optional Sponsor a Year donations: arbitrary amount or an annual pass contribution; application honors self-attested financial hardship, stays active, may reapply in future, paused while actively paying, private 7-day winner claim and transparent public aggregated progress. **Do not enable giveaways/donations until legal, payment, data-retention and accounting checks are complete.**
+- Previous three-tier prices are retired in planning. The Stripe sandbox contains inactive old $3.99/month and $29.99/annual products; do not reuse them. New $4.99/$39.99 Stripe and platform store products are NOT yet configured.
+
+## Verified / partial
+- Phoenix Test Stripe sandbox connected and separate from live Stripe.
+- Read-only membership status, membership private ledger, test account/trial and limited prayer gating tested earlier in Phoenix Test. These do not prove paid checkout or store production readiness.
+- Configuration and simulated membership lifecycle assertions now use $4.99 and $39.99; no real payment events tested.
+- Checkout and webhook activation flags remain disabled; revenuecat IDs null.
+
+## Release blockers: confirm by real tests (not assumed complete)
+1. **Native projects/builds:** audit current repository; establish reproducible Android release AAB and iOS archive or equivalent store-compliant build pipeline; verify signing, provisioning, bundle/package IDs and device installation. A web/PWA shell is not a native app submission artifact.
+2. **Critical recovery features:** verify every promised launch feature (free Help Me Now, breathing/grounding, coping plans, prompts/journals, privacy, accessibility, save/edit/delete, reminders, offline support), no placeholders, broken navigation, overlapping graphics or absent prayer content.
+3. **Accounts/data:** sign up/in/out/recovery, privacy/RLS, export/delete, backup/restore, conflict/offline cases, no cross-user leakage.
+4. **Payments:** separate Stripe sandbox, RevenueCat test, Apple/Google native in-app product flows; server-verified webhook handling, cancellation, renewal, annual one-time expiry, refunds, delayed/duplicate events, entitlement reconciliation; verify free support remains accessible after expiry. **Store billing rules apply to digital Premium in native apps; do not simply link users to web checkout without policy review.**
+5. **Community:** moderation/report/block/mute, user-generated content safety and privacy; do not imply constant monitoring. Defer unsupported or unsafe features rather than shipping placeholders.
+6. **Legal/compliance:** clear privacy policy, terms, account deletion, health/recovery disclaimers, age/content ratings, store data safety/privacy labels; South Carolina business/tax questions and sponsorship-drawing legal review. No promises donations are tax-deductible unless supported.
+7. **Store assets:** final app name, logo/icon, splash, screenshots for each device, localized listing, support/contact website, test/reviewer account and review notes. Avoid mock screenshots presented as functional features.
+8. **QA:** iPhone + Android physical-device testing, slow network/offline, reduced motion/screen readers, store sandbox purchase/restore, security review and accessibility checks. Track regressions and exact release candidate commit.
+9. **Account owner external steps:** enroll in Apple Developer Program (currently USD 99/year) and Google Play Console (USD 25 one-time); complete identity/business verification, legal agreements, banking/tax details and platform billing configuration; Google Play newer personal accounts may require a 12-tester/14-day closed test. Platform policies and fees must be rechecked at submission.
+10. **Release gates:** owner approves final builds and published terms, testers pass, store consoles configured, submit for review. Store approval and timing are outside app-builder control.
+
+## Working order
+A. Audit native app repository/build capabilities and identify actual missing code.
+B. Complete critical feature and security fixes on test branch.
+C. Configure revised store-compatible memberships in test environments, then end-to-end acceptance.
+D. Build and test native artifacts, write store metadata/assets, and prepare review package.
+E. Only with owner approval and legal/testing gates satisfied, go live and submit.
+
+Official guidance:
+- https://developer.apple.com/app-store/review/guidelines/
+- https://developer.apple.com/help/account/membership/program-enrollment/
+- https://support.google.com/googleplay/android-developer/answer/6112435
+- https://support.google.com/googleplay/android-developer/answer/14151465
