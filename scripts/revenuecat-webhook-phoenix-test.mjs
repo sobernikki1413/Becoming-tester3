@@ -17,7 +17,7 @@ const make=async(event={},opts={})=>{
 const valid=await make();
 assert.deepEqual({...await verifyRevenueCatWebhook(valid)},{id:'test-event-1',type:'INITIAL_PURCHASE',userId:user,productId:'becoming_monthly'});
 await assert.rejects(()=>verifyRevenueCatWebhook({...valid,authorization:'Bearer fraudulent'}),/authorization/);
-await assert.rejects(()=>verifyRevenueCatWebhook({...valid,signature:valid.signature.replace(/.$/,'0')}),/signature/);
+await assert.rejects(()=>verifyRevenueCatWebhook({...valid,signature:valid.signature.slice(0,-1)+(valid.signature.endsWith('0')?'1':'0')}),/signature/);
 const tampered={...valid,body:enc.encode(JSON.stringify({event:{id:'test-event-1',type:'RENEWAL',app_user_id:user,environment:'SANDBOX'}}))};
 await assert.rejects(()=>verifyRevenueCatWebhook(tampered),/signature/);
 await assert.rejects(()=>verifyRevenueCatWebhook({...valid,signingSecret:'wrong'}),/configured/);
