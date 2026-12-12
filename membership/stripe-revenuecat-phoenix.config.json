@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "environment": "phoenix-test",
   "enabled": false,
   "checkoutEnabled": false,
@@ -10,36 +10,10 @@
   "entitlement": "becoming_premium",
   "products": [
     {
-      "tier": "accessibility",
-      "period": "monthly",
-      "amountCents": 299,
-      "productId": "becoming_accessibility_monthly",
-      "stripePriceId": null,
-      "revenueCatProductId": null,
-      "purchaseKind": "subscription",
-      "autoRenew": true,
-      "billingInterval": "month",
-      "accessMonths": null,
-      "entitlementMode": "revenuecat_subscription"
-    },
-    {
-      "tier": "accessibility",
-      "period": "annual",
-      "amountCents": 1999,
-      "productId": "becoming_accessibility_annual",
-      "stripePriceId": null,
-      "revenueCatProductId": null,
-      "purchaseKind": "one_time",
-      "autoRenew": false,
-      "billingInterval": null,
-      "accessMonths": 12,
-      "entitlementMode": "backend_expiring_prepay"
-    },
-    {
       "tier": "standard",
       "period": "monthly",
-      "amountCents": 399,
-      "productId": "becoming_standard_monthly",
+      "amountCents": 499,
+      "productId": "becoming_monthly",
       "stripePriceId": null,
       "revenueCatProductId": null,
       "purchaseKind": "subscription",
@@ -51,34 +25,8 @@
     {
       "tier": "standard",
       "period": "annual",
-      "amountCents": 2999,
-      "productId": "becoming_standard_annual",
-      "stripePriceId": null,
-      "revenueCatProductId": null,
-      "purchaseKind": "one_time",
-      "autoRenew": false,
-      "billingInterval": null,
-      "accessMonths": 12,
-      "entitlementMode": "backend_expiring_prepay"
-    },
-    {
-      "tier": "supporter",
-      "period": "monthly",
-      "amountCents": 699,
-      "productId": "becoming_supporter_monthly",
-      "stripePriceId": null,
-      "revenueCatProductId": null,
-      "purchaseKind": "subscription",
-      "autoRenew": true,
-      "billingInterval": "month",
-      "accessMonths": null,
-      "entitlementMode": "revenuecat_subscription"
-    },
-    {
-      "tier": "supporter",
-      "period": "annual",
-      "amountCents": 4999,
-      "productId": "becoming_supporter_annual",
+      "amountCents": 3999,
+      "productId": "becoming_annual",
       "stripePriceId": null,
       "revenueCatProductId": null,
       "purchaseKind": "one_time",
@@ -88,5 +36,12 @@
       "entitlementMode": "backend_expiring_prepay"
     }
   ],
-  "notes": "Proposed catalog only. Monthly auto-renews; annual is one-time prepaid for twelve months. Never map annual one-time purchases to a permanent RevenueCat entitlement. Test only Standard monthly and Standard annual before creating other products."
+  "notes": "One proposed Premium price per period: $4.99 monthly recurring or $39.99 prepaid 12 months, no auto-renewal. Sponsorship donations are separate. Former inactive sandbox prices ($3.99/$29.99) are obsolete. Do not enable checkout, webhooks, or connect Stripe/RevenueCat until end-to-end verified.",
+  "sponsorship": {
+    "status": "planning_only",
+    "donationAmounts": "custom_or_full_annual",
+    "annualPassCents": 3999,
+    "applicantSelection": "free_eligible_drawing_pending_legal_review",
+    "checkoutEnabled": false
+  }
 }
