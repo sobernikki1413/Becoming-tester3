@@ -13,7 +13,7 @@
     "test:preflight": "npm run check:test && npm run test:smoke && npm run prepare:web && npm run check:bundle",
     "check:bundle": "node scripts/check-prepared-bundle.mjs",
     "test:prayers": "node scripts/prayer-access-regression-test.mjs && node scripts/prayer-runtime-regression-test.mjs",
-    "test:membership": "node scripts/membership-status-regression-test.mjs && node scripts/trial-activation-regression-test.mjs"
+    "test:membership": "node scripts/membership-status-regression-test.mjs && node scripts/trial-activation-regression-test.mjs && node scripts/membership-catalog-regression-test.mjs"
   },
   "dependencies": {
     "@capacitor/core": "8.6.0",
