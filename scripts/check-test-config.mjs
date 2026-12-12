@@ -72,6 +72,14 @@ assert.match(html,/for="gratitude"/,'Gratitude must have a label');
 assert.ok(html.includes("['history','▤ My Days']"),'Approved My Days tab required');
 assert.match(html,/#screen #letterText\{min-height:340px!important\}/,'Long-form letter editor required');
 
+// Release-candidate readable export: only the signed-in account, explicitly unencrypted.
+assert.match(html,/function exportReadableData\(\)/,'Readable portable export must exist');
+assert.match(html,/Download readable data copy/,'Readable export must be discoverable in More');
+assert.match(html,/This download contains your personal recovery records in readable, UNENCRYPTED text/,'Warn before downloading sensitive unencrypted information');
+assert.match(html,/if\(!activeUser\|\|!cloudReady\|\|becomingLocallyLocked\)/,'Private export requires a signed-in unlocked account');
+assert.match(html,/format:'becoming-readable-export'/,'Readable export must use a distinct non-importable format');
+assert.match(html,/sectionsWithSyncWarnings:pending/,'Readable export must disclose unsynced content');
+
 // Approved single-price Membership preview; no misleading legacy tiers or enabled checkout.
 assert.match(html,/One Premium membership, two payment choices/,'One-membership preview must be visible');
 assert.ok(html.includes('<h5>Monthly Membership</h5><p class="becoming-plan-price">$4.99'),'New monthly amount must be visible');
