@@ -47,11 +47,23 @@ jobs:
         run: npm run test:preflight
       - name: Generate Android project
         run: npx cap add android
+      - name: Cache Gradle dependencies
+        uses: gradle/actions/setup-gradle@v4
       - name: Compile non-distributable unsigned Android App Bundle
         run: |
           cd android
           chmod +x ./gradlew
-          ./gradlew :app:bundleRelease --no-daemon
+          for attempt in 1 2 3; do
+            if ./gradlew :app:bundleRelease --no-daemon --max-workers=2; then
+              exit 0
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              echo "Android bundle compilation failed after 3 attempts."
+              exit 1
+            fi
+            echo "Dependency download or compilation failed; retrying attempt $((attempt + 1)) after a pause."
+            sleep 60
+          done
       - name: Verify release bundle was generated
         run: test -s android/app/build/outputs/bundle/release/app-release.aab
       - name: Upload unsigned test bundle
