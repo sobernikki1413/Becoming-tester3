@@ -7,11 +7,16 @@ import vm from 'node:vm';
 // never connect to a backend, create accounts, or perform payments.
 const dir='www';
 const read=name=>fs.readFileSync(path.join(dir,name),'utf8');
-for(const file of ['index.html','sw.js']){
+for(const file of ['index.html','sw.js','revenuecat-phoenix.js']){
  assert(fs.existsSync(path.join(dir,file)), 'Prepared web bundle missing '+file);
 }
 const html=read('index.html');
 const worker=read('sw.js');
+const revenuecatAdapter=read('revenuecat-phoenix.js');
+assert.match(html,/<script defer src="\\.\\/revenuecat-phoenix\\.js"><\\/script>/,'Phoenix native adapter must load from prepared shell');
+assert.match(revenuecatAdapter,/test_foGGwNgbwxytGrLliOwnnIlFjWw/,'Prepared native adapter must use Test Store key');
+assert.match(revenuecatAdapter,/becomingRevenueCatTest/,'Native test diagnostic adapter missing');
+assert.doesNotMatch(revenuecatAdapter,/purchasePackage\\(|purchaseProduct\\(/,'Payment purchase calls must not be present in dormant test adapter');
 const source=fs.readFileSync('index.html','utf8');
 assert.equal(html,source,'Prepared app shell is stale. Run npm run prepare:web.');
 assert.equal(worker,fs.readFileSync('sw.js','utf8'),'Prepared offline service worker is stale.');
