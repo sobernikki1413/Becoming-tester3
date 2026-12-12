@@ -74,8 +74,8 @@ assert.match(html,/#screen #letterText\{min-height:340px!important\}/,'Long-form
 
 // Approved single-price Membership preview; no misleading legacy tiers or enabled checkout.
 assert.match(html,/One Premium membership, two payment choices/,'One-membership preview must be visible');
-assert.match(html,/Monthly<\\/th><td>\\$4\\.99/,'New monthly amount must be visible');
-assert.match(html,/Annual<\\/th><td>\\$39\\.99/,'New annual amount must be visible');
+assert.ok(html.includes('Monthly</th><td>$4.99'),'New monthly amount must be visible');
+assert.ok(html.includes('Annual</th><td>$39.99'),'New annual amount must be visible');
 for (const oldPrice of ['$2.99','$3.99','$6.99','$19.99','$29.99','$49.99']) assert.equal(html.includes(oldPrice),false,'Retired price in Phoenix Test UI: '+oldPrice);
 assert.equal(html.includes('previewBecomingTier('),false,'Old three-tier preview must not be callable');
 
