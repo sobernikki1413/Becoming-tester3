@@ -1,0 +1,60 @@
+name: Becoming Phoenix iOS Simulator Build
+on:
+  push:
+    branches:
+      - mobile-phoenix-test-20261203
+    paths:
+      - .github/workflows/phoenix-ios-simulator.yml
+      - package.json
+      - capacitor.config.json
+      - index.html
+      - sw.js
+      - assets/**
+      - scripts/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: becoming-phoenix-ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-ios-simulator:
+    if: github.ref == 'refs/heads/mobile-phoenix-test-20261203'
+    runs-on: macos-15
+    timeout-minutes: 35
+    steps:
+      - name: Checkout isolated test branch
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Show Xcode environment
+        run: xcodebuild -version
+      - name: Install test dependencies
+        run: npm install --no-audit --no-fund --package-lock=false
+      - name: Verify Phoenix Test web assets
+        run: npm run test:preflight
+      - name: Generate native iOS test project
+        run: npx cap add ios
+      - name: Compile unsigned iOS simulator app
+        run: |
+          xcodebuild -workspace ios/App/App.xcworkspace \\
+            -scheme App -configuration Debug \\
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \\
+            -derivedDataPath build/ios CODE_SIGNING_ALLOWED=NO build
+      - name: Upload iOS simulator test build
+        uses: actions/upload-artifact@v4
+        with:
+          name: becoming-phoenix-ios-simulator
+          path: build/ios/Build/Products/Debug-iphonesimulator/App.app/
+          if-no-files-found: error
+          retention-days: 7
+
+# Simulator builds are not installable on physical iPhones or acceptable as App Store submission archives.
+# This workflow uses no Apple developer credentials, signing keys, payments, production projects or deployments.
