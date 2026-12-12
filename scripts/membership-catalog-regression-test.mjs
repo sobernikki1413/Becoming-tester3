@@ -21,5 +21,14 @@ for(const item of cfg.products){
  }
 }
 assert.deepEqual([...seen].sort(),['annual','monthly']);
+assert.equal(cfg.revenueCatTestStore?.publicSdkKey.startsWith('test_'),true,'Only RevenueCat Test Store key is allowed');
+assert.equal(cfg.revenueCatTestStore?.offeringId,'default');
+assert.equal(cfg.revenueCatTestStore?.monthlyPackageId,'$rc_monthly');
+assert.equal(cfg.revenueCatTestStore?.monthlyProductId,'becoming_monthly');
+assert.equal(cfg.revenueCatTestStore?.annualProductId,'becoming_annual');
+assert.equal(cfg.revenueCatTestStore?.monthlyEntitlementAttached,true);
+assert.equal(cfg.revenueCatTestStore?.annualEntitlementAttached,false,'Annual one-time purchase must not grant permanent RevenueCat entitlement');
+assert.equal(cfg.revenueCatTestStore?.sdkIntegrationEnabled,false,'Never imply RevenueCat SDK is wired before implementation');
+assert.equal(cfg.revenueCatTestStore?.purchasesEnabled,false,'Test checkout must remain disabled until implementation and QA');
 assert.equal(cfg.sponsorship.checkoutEnabled,false);
 console.log('PASS: two proposed prices: $4.99 monthly and $39.99 annual one-time, no checkout or sponsorship purchases.');
