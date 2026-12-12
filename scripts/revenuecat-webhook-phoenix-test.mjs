@@ -22,8 +22,12 @@ const tampered={...valid,body:enc.encode(JSON.stringify({event:{id:'test-event-1
 await assert.rejects(()=>verifyRevenueCatWebhook(tampered),/signature/);
 await assert.rejects(()=>verifyRevenueCatWebhook({...valid,signingSecret:'wrong'}),/configured/);
 await assert.rejects(()=>verifyRevenueCatWebhook({...valid,body:new Uint8Array(140000)}),/size/);
-await assert.rejects(()=>verifyRevenueCatWebhook(await make({}, {timestamp:nowSeconds-301})),/expired/);
-await assert.rejects(()=>verifyRevenueCatWebhook(await make({environment:'PRODUCTION'})),/sandbox/);
-await assert.rejects(()=>verifyRevenueCatWebhook(await make({app_user_id:'other-user'})),/account/);
-await assert.rejects(()=>verifyRevenueCatWebhook(await make({id:''})),/event/);
+const expired=await make({}, {timestamp:nowSeconds-301});
+await assert.rejects(()=>verifyRevenueCatWebhook(expired),/expired/);
+const production=await make({environment:'PRODUCTION'});
+await assert.rejects(()=>verifyRevenueCatWebhook(production),/sandbox/);
+const wrongAccount=await make({app_user_id:'other-user'});
+await assert.rejects(()=>verifyRevenueCatWebhook(wrongAccount),/account/);
+const invalid=await make({id:''});
+await assert.rejects(()=>verifyRevenueCatWebhook(invalid),/event/);
 console.log('PASS: RevenueCat Phoenix webhook authorization, raw-body HMAC, freshness and sandbox/account guards. No network or database mutations.');
