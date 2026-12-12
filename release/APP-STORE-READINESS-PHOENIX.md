@@ -38,6 +38,11 @@ Prepare a functioning release-quality iOS app, Android app and website so that t
 - First iOS simulator compilation run `49017283753` failed because CI specified CocoaPods workspace `ios/App/App.xcworkspace` while Capacitor 8 generated an SPM Xcode project. Fixed CI command to use `-project ios/App/App.xcodeproj` in commit `1e201a85f9b928eeae33abda304e0e35681e9152`; rerun `49017416548` started but result not verified yet.
 - Android unsigned AAB run `49017283783` remained compiling at last check; do not claim a release AAB exists.
 
+## Android release-format compilation verified
+- GitHub Actions run [49017283783](https://github.com/sobernikki1413/Becoming-tester3/actions/runs/49017283783) completed successfully and uploaded the **becoming-phoenix-unsigned-android-aab** artifact. It is a test-only unsigned AAB with a Phoenix Test app ID, not a Play Store upload-ready signed release.
+- The earlier Android debug APK build also passed. Physical-device acceptance, release identity, keystore signing, Play Console configuration and billing verification remain open.
+- The corrected iOS simulator workflow run [49017416548](https://github.com/sobernikki1413/Becoming-tester3/actions/runs/49017416548) was still compiling when last checked; do not mark it passed before verification.
+
 ## Release blockers: confirm by real tests (not assumed complete)
 1. **Native projects/builds:** audit current repository; establish reproducible Android release AAB and iOS archive or equivalent store-compliant build pipeline; verify signing, provisioning, bundle/package IDs and device installation. A web/PWA shell is not a native app submission artifact.
 2. **Critical recovery features:** verify every promised launch feature (free Help Me Now, breathing/grounding, coping plans, prompts/journals, privacy, accessibility, save/edit/delete, reminders, offline support), no placeholders, broken navigation, overlapping graphics or absent prayer content.
