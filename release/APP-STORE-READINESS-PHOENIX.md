@@ -24,8 +24,8 @@ Prepare a functioning release-quality iOS app, Android app and website so that t
 - Confirmed: `.gitignore` excludes `android/`, `ios/` and `www/`; no `android/app/build.gradle` or `ios/App/App.xcodeproj/project.pbxproj` was present at the checked branch paths. Native project directories must be generated, signed, tested and versioned/produced reproducibly before store submission.
 - Confirmed: no committed `package-lock.json`; reproducible dependency locking remains an unresolved release gate.
 - Confirmed: existing workflow `phoenix-test-qa.yml` only runs Node-based static checks; passing it does **not** establish a native app build or on-device success.
-- Added `.github/workflows/phoenix-android-debug.yml` to generate the Android project from Phoenix Test, compile a **debug APK**, and upload a short-lived test artifact if successful. This is **not a store-signed AAB**. The workflow has no production credentials or deployment steps. Success/passing remains unverified until a job completes.
-- iOS requires a macOS/Xcode-capable native archive and provisioned release signing; not yet generated or tested.
+- **Verified Android build success:** `.github/workflows/phoenix-android-debug.yml` run [49016639947](https://github.com/sobernikki1413/Becoming-tester3/actions/runs/49016639947) completed successfully and uploaded `becoming-phoenix-android-debug` artifact (ZIP containing an APK); no store signing, physical-device runtime testing or release AAB yet.
+- Added `.github/workflows/phoenix-ios-simulator.yml` to compile an **unsigned iOS simulator build** using macOS/Xcode and Phoenix Test code. This is not an App Store IPA, a physical-device build, or signed distribution artifact. Store submission will still require Apple developer enrollment and signing; iOS compilation status must be checked separately.
 - Android/iOS published releases must use final production app identities, not the `.phoenixtest` identifier.
 
 ## Release blockers: confirm by real tests (not assumed complete)
