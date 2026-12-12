@@ -33,6 +33,14 @@ The six choices and their exact test amounts are recorded in `stripe-revenuecat-
 - Avoid treating annual pass status as a recurring subscription. A one-time purchase must NOT grant permanent premium privileges; the Becoming server determines the fixed twelve-month access window.
 - Test with fictional accounts only and sandbox purchases. Do not touch live Becoming, production Supabase, or real member records.
 
+## First Stripe sandbox product created (December 12, 2026)
+- Account: Becoming sandbox; `livemode=false`. **Do not use the connected live Stripe account.**
+- Standard Monthly, $3.99 USD: product `prod_VnTWNdkpqzIQQo`, price `price_1UlsZDJ8wZEvAppjm3iYD58E`.
+- Recurring price: `interval=month`, `interval_count=1`, `unit_amount=399` (cents).
+- Both product and price deliberately **inactive**; no subscriptions or checkout were created. Tax behavior is `unspecified`, and tax configuration must be reviewed before real billing.
+- No RevenueCat integration or test payment has yet been completed. Product IDs in the JSON catalog remain null so checkout cannot start accidentally.
+- Next: prepare the **nonrenewing Standard Annual** one-time $29.99 sandbox product and test that it grants 12 months without creating a subscription or second payment.
+
 ## First two sandbox acceptance tests
 
 1. **Standard Monthly — $3.99**: fictional user buys once in Stripe sandbox; verify exact charge, entitlement, current paid-through date, a renewal event extending access only after confirmed payment, duplicate webhook idempotency, cancellation stopping future charges while preserving paid-through access, and eventual expiry. Test with sandbox-appropriate accelerated time/event simulations, but do not claim a real billing cycle was observed.
