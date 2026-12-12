@@ -35,13 +35,12 @@ The two proposed choices and their exact test amounts are recorded in `stripe-re
 - Avoid treating annual pass status as a recurring subscription. A one-time purchase must NOT grant permanent premium privileges; the Becoming server determines the fixed twelve-month access window.
 - Test with fictional accounts only and sandbox purchases. Do not touch live Becoming, production Supabase, or real member records.
 
-## First Stripe sandbox product created (December 12, 2026)
-- Account: Becoming sandbox; `livemode=false`. **Do not use the connected live Stripe account.**
-- Standard Monthly, $3.99 USD: product `prod_VnTWNdkpqzIQQo`, price `price_1UlsZDJ8wZEvAppjm3iYD58E`.
-- Recurring price: `interval=month`, `interval_count=1`, `unit_amount=399` (cents).
-- Both product and price deliberately **inactive**; no subscriptions or checkout were created. Tax behavior is `unspecified`, and tax configuration must be reviewed before real billing.
-- No RevenueCat integration or test payment has yet been completed. Product IDs in the JSON catalog remain null so checkout cannot start accidentally.
-- Next: prepare the **nonrenewing Standard Annual** one-time $29.99 sandbox product and test that it grants 12 months without creating a subscription or second payment.
+## Sandbox inventory (verified from existing setup records)
+- Old sandbox monthly: $3.99, product `prod_VnTWNdkpqzIQQo`, price `price_1UlsZDJ8wZEvAppjm3iYD58E`. **Inactive and obsolete**.
+- Old sandbox annual: $29.99, product `prod_VnTa1Cva1qapNc`, price `price_1Ulsd0J8wZEvAppjwv5meBPa`. **Inactive and obsolete**.
+- **Next two new sandbox prices:** $4.99 recurring monthly and $39.99 one-time annual; these are not created or connected yet. Do not reuse the old products or activate checkout.
+- The user has not yet configured sales tax collection. Before creating Stripe products/prices, confirm sales tax handling and whether amounts are tax-inclusive or tax-exclusive; review applicable tax obligations before real billing. Do not guess tax codes.
+- The Phoenix Test backend must securely grant and revoke exactly 12 months of annual access without a second charge; simulated events alone are not provider integration tests.
 
 ## First two sandbox acceptance tests
 
