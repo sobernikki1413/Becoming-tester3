@@ -28,6 +28,10 @@ Prepare a functioning release-quality iOS app, Android app and website so that t
 - Added `.github/workflows/phoenix-ios-simulator.yml` to compile an **unsigned iOS simulator build** using macOS/Xcode and Phoenix Test code. This is not an App Store IPA, a physical-device build, or signed distribution artifact. Store submission will still require Apple developer enrollment and signing; iOS compilation status must be checked separately.
 - Android/iOS published releases must use final production app identities, not the `.phoenixtest` identifier.
 
+## Subsequent build checks
+- Added `.github/workflows/phoenix-android-bundle.yml` to compile an **unsigned Android release AAB** from the isolated Phoenix Test web app. GitHub Actions run [49016975477](https://github.com/sobernikki1413/Becoming-tester3/actions/runs/49016975477) was started; result was not yet verified. This is **not** signed or ready for store upload and uses the test-only app ID.
+- The iOS simulator build run [49016850860](https://github.com/sobernikki1413/Becoming-tester3/actions/runs/49016850860) remained **queued** when checked; no iPhone build success can be claimed yet.
+
 ## Release blockers: confirm by real tests (not assumed complete)
 1. **Native projects/builds:** audit current repository; establish reproducible Android release AAB and iOS archive or equivalent store-compliant build pipeline; verify signing, provisioning, bundle/package IDs and device installation. A web/PWA shell is not a native app submission artifact.
 2. **Critical recovery features:** verify every promised launch feature (free Help Me Now, breathing/grounding, coping plans, prompts/journals, privacy, accessibility, save/edit/delete, reminders, offline support), no placeholders, broken navigation, overlapping graphics or absent prayer content.
