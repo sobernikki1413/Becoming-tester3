@@ -79,9 +79,10 @@ assert.match(html,/const becomingMembershipMutationsEnabled=false;/,'Paid and ca
 assert.match(html,/const becomingPhoenixTrialEnabled=true;/,'No-card test trial is enabled only in the test app');
 assert.doesNotMatch(html,/becoming_cancel_manual_membership|async function becomingCancelMembership\(/,'Unimplemented legacy manual cancellation must not be present');
 assert.match(html,/Membership cancellation will use the approved payment provider/,'Cancel message must explain pending compliant flow');
-assert.equal((html.match(/onclick="previewBecomingTier\('/g)||[]).length,6,'Six tier price preview controls expected');
-assert.match(html,/function previewBecomingTier\(tier,period\)/,'Tier preview handler required');
-assert.match(html,/rpc\('becoming_membership_price_quote'/,'Tier preview must verify read-only price against Phoenix server');
-assert.match(html,/data\?\.test_only!==true\|\|serverPrice!==expected/,'Client must reject mismatched server quotes');
-assert.match(html,/Preview only: no payment, badge, subscription or access change/,'Previews must not imply purchase');
-console.log('PASS: 13 isolated membership-status scenarios, six tier previews and cancellation-safety guards; no network calls, payment changes, or real accounts.');
+assert.match(html,/One Premium membership, two payment choices/,'Single membership must be presented');
+assert.ok(html.includes('Monthly</th><td>$4.99'),'Monthly price must be displayed');
+assert.ok(html.includes('Annual</th><td>$39.99'),'Annual pass price must be displayed');
+assert.match(html,/One payment for 12 months; no automatic renewal/,'Annual must be nonrenewing');
+assert.equal(html.includes('previewBecomingTier('),false,'Retired tier preview must not exist');
+assert.match(html,/No payments or subscriptions are enabled in Phoenix Test/,'Test-only billing notice required');
+console.log('PASS: isolated membership-status scenarios, two-price preview and cancellation-safety guards; no network calls, payment changes, or real accounts.');
