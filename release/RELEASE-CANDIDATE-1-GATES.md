@@ -12,6 +12,11 @@ No new optional features, cosmetic redesigns, or unapproved community modules in
 - Basic RevenueCat Test Store monthly offering and annual consumable created; annual is not directly attached to indefinite Premium entitlement.
 - Test SDK/account lifecycle and simulated membership lifecycle checks are not purchase validation.
 
+## Billing verification progress — test code only
+- Implemented a deterministic verified-event ledger calculator in `membership/entitlement-lifecycle-phoenix.mjs` with simulated monthly/annual periods, full-calendar-year expiry, duplicate/replayed event protection, refunded purchases, and account isolation.
+- GitHub Actions Phoenix Test QA passed on run [49034519757](https://github.com/sobernikki1413/Becoming-tester3/actions/runs/49034519757).
+- **This is not connected to server receipt verification, live SDK purchases, verified webhooks, StoreKit/Play Billing, or app membership status. This does not close launch gate #2.** Test checkout remains disabled.
+
 ## Finite remaining gates
 1. **Privacy & account:** test a readable export and encrypted restore on real devices; verify deletion removes account and remote data without exposing another account. An export to unencrypted JSON was added in RC1, but is not yet confirmed on iPhone/Android.
 2. **RevenueCat and payment lifecycle:** implement/verify native subscription purchases with Apple and Google sandbox, automatic renew/cancel/restore/refund, and server-side entitlement checks. Implement 12-month nonrenewing prepaid pass and deliberate repurchase without indefinite entitlement or recurring charge. Never enable checkout until all safeguards pass.
