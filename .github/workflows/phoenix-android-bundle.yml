@@ -1,0 +1,67 @@
+name: Becoming Phoenix Android Release Bundle Check
+on:
+  push:
+    branches:
+      - mobile-phoenix-test-20261203
+    paths:
+      - .github/workflows/phoenix-android-bundle.yml
+      - package.json
+      - capacitor.config.json
+      - index.html
+      - sw.js
+      - assets/**
+      - scripts/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: becoming-phoenix-bundle-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android-bundle:
+    if: github.ref == 'refs/heads/mobile-phoenix-test-20261203'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout isolated test branch
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+      - name: Install test dependencies (no lockfile changes)
+        run: npm install --no-audit --no-fund --package-lock=false
+      - name: Verify isolated app
+        run: npm run test:preflight
+      - name: Generate Android project
+        run: npx cap add android
+      - name: Compile non-distributable unsigned Android App Bundle
+        run: |
+          cd android
+          chmod +x ./gradlew
+          ./gradlew :app:bundleRelease --no-daemon
+      - name: Verify release bundle was generated
+        run: test -s android/app/build/outputs/bundle/release/app-release.aab
+      - name: Upload unsigned test bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: becoming-phoenix-unsigned-android-aab
+          path: android/app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 7
+
+# This AAB cannot be submitted to Google Play until the owner approves a production app ID,
+# signing is configured, Play Console enrollment is done, and physical-device/billing tests pass.
+# No production API keys, payment operations, or deployments are involved.
