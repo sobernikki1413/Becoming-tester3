@@ -18,6 +18,16 @@ Prepare a functioning release-quality iOS app, Android app and website so that t
 - Configuration and simulated membership lifecycle assertions now use $4.99 and $39.99; no real payment events tested.
 - Checkout and webhook activation flags remain disabled; revenuecat IDs null.
 
+## Native build audit — December 12, 2026
+- Confirmed: `package.json` has Capacitor 8.6.0 and helper commands `cap:add:android`, `cap:add:ios` and `cap:sync`.
+- Confirmed: `capacitor.config.json` identifies an isolated `Becoming Test` app at `io.becoming.recovery.phoenixtest`.
+- Confirmed: `.gitignore` excludes `android/`, `ios/` and `www/`; no `android/app/build.gradle` or `ios/App/App.xcodeproj/project.pbxproj` was present at the checked branch paths. Native project directories must be generated, signed, tested and versioned/produced reproducibly before store submission.
+- Confirmed: no committed `package-lock.json`; reproducible dependency locking remains an unresolved release gate.
+- Confirmed: existing workflow `phoenix-test-qa.yml` only runs Node-based static checks; passing it does **not** establish a native app build or on-device success.
+- Added `.github/workflows/phoenix-android-debug.yml` to generate the Android project from Phoenix Test, compile a **debug APK**, and upload a short-lived test artifact if successful. This is **not a store-signed AAB**. The workflow has no production credentials or deployment steps. Success/passing remains unverified until a job completes.
+- iOS requires a macOS/Xcode-capable native archive and provisioned release signing; not yet generated or tested.
+- Android/iOS published releases must use final production app identities, not the `.phoenixtest` identifier.
+
 ## Release blockers: confirm by real tests (not assumed complete)
 1. **Native projects/builds:** audit current repository; establish reproducible Android release AAB and iOS archive or equivalent store-compliant build pipeline; verify signing, provisioning, bundle/package IDs and device installation. A web/PWA shell is not a native app submission artifact.
 2. **Critical recovery features:** verify every promised launch feature (free Help Me Now, breathing/grounding, coping plans, prompts/journals, privacy, accessibility, save/edit/delete, reminders, offline support), no placeholders, broken navigation, overlapping graphics or absent prayer content.
