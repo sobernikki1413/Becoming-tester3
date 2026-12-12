@@ -43,5 +43,17 @@
     "annualPassCents": 3999,
     "applicantSelection": "free_eligible_drawing_pending_legal_review",
     "checkoutEnabled": false
+  },
+  "revenueCatTestStore": {
+    "publicSdkKey": "test_foGGwNgbwxytGrLliOwnnIlFjWw",
+    "offeringId": "default",
+    "monthlyPackageId": "$rc_monthly",
+    "monthlyProductId": "becoming_monthly",
+    "annualProductId": "becoming_annual",
+    "annualEntitlementAttached": false,
+    "monthlyEntitlementAttached": true,
+    "sdkIntegrationEnabled": false,
+    "purchasesEnabled": false,
+    "notes": "RevenueCat Test Store setup reported by owner on 2026-12-12; no live App Store/Google Play/Stripe connection. Product and offering relationships are not programmatically verified. Annual one-time consumable MUST NOT be attached to permanent RevenueCat entitlement; backend-expiring 12-month prepaid access requires implementation and verification."
   }
 }
