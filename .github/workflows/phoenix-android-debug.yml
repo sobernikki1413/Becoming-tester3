@@ -1,0 +1,64 @@
+name: Becoming Phoenix Android Debug Build
+on:
+  push:
+    branches:
+      - mobile-phoenix-test-20261203
+    paths:
+      - .github/workflows/phoenix-android-debug.yml
+      - package.json
+      - capacitor.config.json
+      - index.html
+      - sw.js
+      - assets/**
+      - scripts/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: becoming-phoenix-android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-android-debug:
+    if: github.ref == 'refs/heads/mobile-phoenix-test-20261203'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout isolated test branch
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+      - name: Install Capacitor dependencies without modifying lockfiles
+        run: npm install --no-audit --no-fund --package-lock=false
+      - name: Verify Phoenix Test backend and prepare web assets
+        run: npm run test:preflight
+      - name: Generate native Android project (test only)
+        run: npx cap add android
+      - name: Build unsigned-for-release Android DEBUG APK
+        run: |
+          cd android
+          chmod +x ./gradlew
+          ./gradlew :app:assembleDebug --no-daemon
+      - name: Upload isolated DEBUG APK (not a store release)
+        uses: actions/upload-artifact@v4
+        with:
+          name: becoming-phoenix-android-debug
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
+
+# Never handles release signing keys, developer accounts, payment credentials, deployments or production data.
+# An installed debug APK confirms only buildability; it does not prove on-device runtime, safety or store readiness.
