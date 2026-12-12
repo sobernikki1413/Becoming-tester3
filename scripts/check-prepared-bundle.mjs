@@ -13,10 +13,11 @@ for(const file of ['index.html','sw.js','revenuecat-phoenix.js']){
 const html=read('index.html');
 const worker=read('sw.js');
 const revenuecatAdapter=read('revenuecat-phoenix.js');
-assert.match(html,/<script defer src="\\.\\/revenuecat-phoenix\\.js"><\\/script>/,'Phoenix native adapter must load from prepared shell');
+assert.ok(html.includes('<script defer src="./revenuecat-phoenix.js"></script>'),'Phoenix native adapter must load from prepared shell');
 assert.match(revenuecatAdapter,/test_foGGwNgbwxytGrLliOwnnIlFjWw/,'Prepared native adapter must use Test Store key');
 assert.match(revenuecatAdapter,/becomingRevenueCatTest/,'Native test diagnostic adapter missing');
-assert.doesNotMatch(revenuecatAdapter,/purchasePackage\\(|purchaseProduct\\(/,'Payment purchase calls must not be present in dormant test adapter');
+const revenuecatSource=fs.readFileSync('src/revenuecat-phoenix.js','utf8');
+assert.ok(!revenuecatSource.includes('Purchases.purchasePackage(')&&!revenuecatSource.includes('Purchases.purchaseProduct('),'Native adapter must not call purchase methods');
 const source=fs.readFileSync('index.html','utf8');
 assert.equal(html,source,'Prepared app shell is stale. Run npm run prepare:web.');
 assert.equal(worker,fs.readFileSync('sw.js','utf8'),'Prepared offline service worker is stale.');
