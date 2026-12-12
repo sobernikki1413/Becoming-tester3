@@ -2260,6 +2260,7 @@ function becomingClearAccountView(){
  // Account records already saved to the cloud need not remain readable in
  // ordinary browser storage after sign-out. Unsynced sections are retained.
  const departingAccountId=activeUser?.id;
+ if(departingAccountId)window.dispatchEvent(new Event('becoming:billing-account-out'));
  if(departingAccountId)becomingScrubSyncedCache(departingAccountId);
  cloudEpoch++;
  const lock=document.getElementById('becoming-private-lock');
@@ -2316,6 +2317,8 @@ async function showApp(user){
   journalPrompts=[];journalMode='blank';journalPromptIndex=0;
  }
  activeUser=user;
+ // Native RevenueCat uses only this authenticated account ID; it cannot grant paid access here.
+ window.dispatchEvent(new CustomEvent('becoming:billing-account-in',{detail:{userId:user.id}}));
  becomingLocallyLocked=localStorage.getItem(becomingLockKey(user.id))==='1';beforeBuyAuthorizedUid=null;journalPrompts=[];journalMode='blank';becomingScholarshipAdmin=false;cloudReady=false;cloudRows.clear();cloudPending.clear();cloudFailed.clear();cloudBlocked.clear();cloudSaving.clear();
  authPanel.style.display='block';document.querySelector('.app').style.display='none';document.querySelector('.bottom').style.display='none';
  authPanel.innerHTML='<div class="auth-card"><h1>🌊 Becoming</h1><p>Loading your private records…</p><p id="auth-status" role="status"></p></div>';
