@@ -5,7 +5,7 @@ Status: **prepared, not connected**. No live checkout, account keys, or RevenueC
 ## Approved direction
 - Website: Stripe Billing connected through RevenueCat Web.
 - iPhone/Android: platform in-app billing through RevenueCat, with the same signed-in account ID.
-- All three tiers grant the same `becoming_premium` entitlement; affordability tier is never an access distinction.
+- All three tiers grant the same Premium *features*; affordability tier is never an access distinction. Monthly recurring purchases can use RevenueCat's `becoming_premium` subscription entitlement; prepaid annual passes require **separate time-limited entitlement handling**, not a lifetime one-time entitlement.
 - Test 3-day no-card trial and free essential support remain separate from paid activation.
 
 ## Catalog
@@ -14,28 +14,44 @@ The six choices and their exact test amounts are recorded in `stripe-revenuecat-
 ## Safe account setup (requires account owner)
 1. Create or select a **Stripe sandbox**; do not switch to live mode.
 2. In RevenueCat create a **separate Phoenix Test project** and connect that Stripe sandbox. Stripe sandboxes need their own RevenueCat Stripe app install and web config.
-3. Set up six sandbox recurring Stripe products/prices, import into RevenueCat, and attach all six to **one premium entitlement**.
+3. **Start with just two sandbox products**: Standard monthly ($3.99, automatic renewal) and Standard annual ($29.99, **one-time payment for 12 months, no automatic renewal**). Do **not** configure the annual pass as a recurring Stripe subscription.
+   - Monthly: create a recurring monthly Stripe test price; import/configure it for RevenueCat's monthly `becoming_premium` subscription entitlement.
+   - Annual: create a one-time purchase test price. **Do not attach it directly to the ordinary RevenueCat non-consumable/consumable premium entitlement**, because that can grant permanent access. The trusted Becoming backend must grant exactly 12 months based on a verified paid event and must enforce expiry. Check provider support for repeat purchases before finalizing the one-time product type.
+   - After both pass end-to-end tests, add the other four options using the same two payment behaviors.
 4. Use the same Supabase signed-in user UUID as the RevenueCat App User ID, scoped to the Phoenix Test environment. Do not put service keys in the browser or repo.
 5. Use RevenueCat's Stripe Billing integration; avoid building a parallel Stripe Checkout flow and conflicting subscription status source.
 
 ## Before any payment activation
 - Webhook server endpoint must authenticate RevenueCat's webhook using its documented authorization/signature controls.
 - Validate and reconcile events against RevenueCat's server API, sandbox/environment, known product IDs, user account, entitlement, purchase state, and expiration. The **browser must never submit a payment success assertion**.
-- Handle payment success, renewal, cancellation, billing failure, expiration, refund, account transfer and out-of-order/duplicate events. A cancellation generally keeps access until the paid-through date; a refund may require earlier revocation.
+- Handle payment success, monthly renewal, monthly cancellation, billing failure, expiration, annual one-time purchase, annual repurchase, refund, account transfer and out-of-order/duplicate events. Monthly cancellation generally keeps access until the paid-through date; a refund may require earlier revocation. An annual pass has **no renewal, subscription, or scheduled second charge**.
 - Use provider entitlement expiry (not simply adding a month/year to webhook arrival time) for renewal and expiry handling; reconcile from provider on account sign-in, not only webhooks.
 - Store provider webhook/event ids idempotently in an internal ledger. Reject replay and unknown products.
 - **Important:** `becoming_billing_internal.activate_verified_event` is a preliminary private manual-time extension function. It is NOT wired to provider webhooks and is not sufficient for production subscription lifecycle or expiry reconciliation.
 - Existing trial, scholarship, gift and sponsored access need precedence rules before merging into paid access; preserve all earned data after expiry.
+- Monthly purchases renew unless canceled, with billing state and renewal dates verified by Stripe/RevenueCat. Annual purchases **never automatically renew** and may be repurchased only by a deliberate new checkout.
+- Avoid treating annual pass status as a recurring subscription. A one-time purchase must NOT grant permanent premium privileges; the Becoming server determines the fixed twelve-month access window.
 - Test with fictional accounts only and sandbox purchases. Do not touch live Becoming, production Supabase, or real member records.
+
+## First two sandbox acceptance tests
+
+1. **Standard Monthly — $3.99**: fictional user buys once in Stripe sandbox; verify exact charge, entitlement, current paid-through date, a renewal event extending access only after confirmed payment, duplicate webhook idempotency, cancellation stopping future charges while preserving paid-through access, and eventual expiry. Test with sandbox-appropriate accelerated time/event simulations, but do not claim a real billing cycle was observed.
+2. **Standard Annual Pass — $29.99**: fictional user makes exactly **one non-recurring test payment**; server grants 12 months of Premium and retains its end date; verify there is **no subscription object, recurring invoice, scheduled payment or second charge**. At expiry the Premium access must stop unless another independent entitlement remains. The member may deliberately buy another annual pass; ensure a new purchase can succeed after expiration. Test expiry with an isolated time-controlled fixture or safe fictional account, not a live member.
+3. For both, confirm receipts, account mapping, refunds, free features after expiry and correct status in the member dashboard.
+4. **Do not create the remaining four test prices or enable checkout** until these two tests pass and the annual one-time product behavior is supported end-to-end.
 
 ## Existing safety gates
 - `checkoutEnabled=false` and `webhooksEnabled=false` in sandbox config.
 - `becomingMembershipMutationsEnabled=false` in Phoenix Test HTML.
 - Legacy Cash App RPC execute privileges revoked from anonymous and signed-in client roles.
 - No secret API key or webhook signing key stored in GitHub.
+- Every annual plan must have `autoRenew=false`, `purchaseKind=one_time`, `accessMonths=12`. Monthly plans have `autoRenew=true`, `purchaseKind=subscription`, `billingInterval=month`.
+- No automatic one-time-to-lifetime entitlement mapping is allowed.
 
 ## Official references
 - https://www.revenuecat.com/docs/web/integrations/stripe
 - https://www.revenuecat.com/docs/web/web-billing
 - https://www.revenuecat.com/docs/integrations/webhooks
 - https://www.revenuecat.com/docs/integrations/webhooks/event-types-and-fields
+- https://www.revenuecat.com/docs/getting-started/entitlements
+- https://www.revenuecat.com/docs/web/web-billing/product-setup
