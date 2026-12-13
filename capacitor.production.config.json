@@ -1,0 +1,8 @@
+{
+  "appId": "com.moonlitharbor.becoming",
+  "appName": "Becoming",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
