@@ -17,16 +17,8 @@ jobs:
         uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Block Phoenix Test backend from public release
-        run: |
-          if grep -q 'aqoaugennciniiwyduxd.supabase.co' index.html; then
-            echo "::error::The app still targets the Phoenix Test backend. Do not sign a public release until the approved production backend and payment gates have been verified."
-            exit 1
-          fi
-          if grep -q 'TEST VERSION' index.html; then
-            echo "::error::Test-version labeling is still present in the proposed public release."
-            exit 1
-          fi
+      - name: Block unapproved production configuration and test services
+        run: node scripts/check-production-readiness.mjs
       - name: Verify signing credentials are configured
         env:
           KEYSTORE_BASE64: ${{ secrets.BECOMING_UPLOAD_KEYSTORE_BASE64 }}
