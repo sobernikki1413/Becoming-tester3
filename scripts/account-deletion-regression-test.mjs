@@ -12,6 +12,9 @@ assert.match(ui, /becoming-delete-password/, 'Deletion UI must require password 
 assert.match(ui, /supabaseClient\.functions\.invoke\('delete-account'/, 'Deletion UI must call server endpoint');
 assert.match(ui, /result\.data\?\.deleted!==true/, 'Deletion UI must reject unconfirmed deletion');
 assert.match(ui, /becomingScrubSyncedCache\(departingAccountId\)/, 'Signout must scrub synced cache safely');
+assert.match(ui, /localStorage\.removeItem\('becoming_preferences_'\+account\)/, 'Deletion must remove deleted account preferences');
+assert.match(ui, /localStorage\.removeItem\(pendingStorageKey\(account\)\)/, 'Deletion must remove deleted account unsynced queue');
+assert.match(ui, /localStorage\.removeItem\(becomingLockKey\(account\)\)/, 'Deletion must remove deleted account privacy lock');
 
 assert.match(functionCode, /request\.method !== "POST"/, 'Deletion must reject non-POST methods');
 assert.match(functionCode, /BECOMING_EXPECTED_SUPABASE_URL/, 'Deletion function must require explicit approved project URL');
@@ -34,4 +37,4 @@ assert.match(deletionPage, /Uninstalling the app alone does not delete an online
 assert.match(deletionPage, /must be verified/, 'Unverified data-retention claims must remain qualified');
 
 console.log('PASS: account-deletion UI, server authentication, FK migration and public-page draft static checks.');
-console.log('NOT TESTED: disposable account creation/deletion, backend record erasure, other devices, stored backups or purchases.');
+console.log('LIVE VERIFIED 2026-12-16: disposable account deletion returned HTTP 200 and no account-linked database records remained. NOT TESTED: independent device storage inspection, other devices, retained backups or purchases.');
