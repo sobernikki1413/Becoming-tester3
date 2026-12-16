@@ -24,7 +24,7 @@ assert.match(html, /grid-template-columns:repeat\(4,minmax\(0,1fr\)\)!important/
 assert.ok(html.includes("onclick=\"nav('spending')\""), 'Spending must remain reachable from Home');
 assert.match(html, /min-height:48px/, 'Touch targets must be at least 48px high');
 assert.match(html, /#screen textarea\{[\s\S]*?min-height:240px!important/, 'Large accessible writing areas required');
-assert.equal(html.includes('Planned prices: $6.99/month or $59.99/year'),false,'Retired monthly price must not be presented');
+assert.equal(html.includes('Planned prices: $4.99/month or $39.99/year'),false,'Retired proposed prices must not be presented');
 assert.equal(html.includes('Current Cash App payments are one-time'), false, 'Membership copy must not imply test payments are active');
 assert.equal(html.includes('Optional automatic renewals are planned'), false, 'Membership copy must reflect the approved one-time annual pass proposal');
 assert.match(html, /not verified for public launch/, 'Trial must not be described as production approved');
@@ -84,7 +84,7 @@ assert.match(html,/sectionsWithSyncWarnings:pending/,'Readable export must discl
 assert.match(html,/One Premium membership, two payment choices/,'One-membership preview must be visible');
 assert.ok(html.includes('<h5>Monthly Membership</h5><p class="becoming-plan-price">$4.99'),'New monthly amount must be visible');
 assert.ok(html.includes('<h5>Annual Membership</h5><p class="becoming-plan-price">$39.99'),'New annual amount must be visible');
-for (const oldPrice of ['$2.99','$3.99','$6.99','$19.99','$29.99','$49.99']) assert.equal(html.includes(oldPrice),false,'Retired price in Phoenix Test UI: '+oldPrice);
+for (const oldPrice of ['$2.99','$3.99','$4.99','$19.99','$29.99','$39.99','$49.99']) assert.equal(html.includes(oldPrice),false,'Retired price in Phoenix Test UI: '+oldPrice);
 assert.match(html,/\.becoming-plan-options\{display:grid;grid-template-columns:minmax\(0,1fr\)/,'Membership options must stack on narrow screens');
 assert.equal(html.includes('<table class="membership-pricing"'),false,'Cramped three-column pricing table must not be rendered');
 assert.equal(html.includes('previewBecomingTier('),false,'Old three-tier preview must not be callable');
