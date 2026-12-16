@@ -39,7 +39,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Install dependencies and verify app
         run: |
-          npm install --no-audit --no-fund --package-lock=false
+          npm ci --no-audit --no-fund
           npm run test:preflight
       - name: Build native Android project with approved production identity
         run: |
