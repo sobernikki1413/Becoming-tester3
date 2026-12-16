@@ -80,8 +80,8 @@ assert.match(html,/const becomingPhoenixTrialEnabled=true;/,'No-card test trial 
 assert.doesNotMatch(html,/becoming_cancel_manual_membership|async function becomingCancelMembership\(/,'Unimplemented legacy manual cancellation must not be present');
 assert.match(html,/Membership cancellation will use the approved payment provider/,'Cancel message must explain pending compliant flow');
 assert.match(html,/One Premium membership, two payment choices/,'Single membership must be presented');
-assert.ok(html.includes('<h5>Monthly Membership</h5><p class="becoming-plan-price">$4.99'),'Monthly price must be displayed');
-assert.ok(html.includes('<h5>Annual Membership</h5><p class="becoming-plan-price">$39.99'),'Annual pass price must be displayed');
+assert.ok(html.includes('<h5>Monthly Membership</h5><p class="becoming-plan-price">$6.99'),'Monthly price must be displayed');
+assert.ok(html.includes('<h5>Annual Membership</h5><p class="becoming-plan-price">$59.99'),'Annual pass price must be displayed');
 assert.match(html,/One payment for 12 months; no automatic renewal/,'Annual must be nonrenewing');
 assert.match(html,/\.becoming-plan-options\{display:grid;grid-template-columns:minmax\(0,1fr\)/,'Membership options must stack on narrow screens');
 assert.equal(html.includes('<table class="membership-pricing"'),false,'Cramped three-column pricing table must not be rendered');
