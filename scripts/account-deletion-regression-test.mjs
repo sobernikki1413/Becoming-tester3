@@ -9,6 +9,8 @@ const deletionPage = read('release/account-deletion-page-draft.html');
 
 assert.match(ui, /function becomingOpenAccountDeletion\(/, 'Deletion UI must exist');
 assert.match(ui, /becoming-delete-password/, 'Deletion UI must require password confirmation');
+assert.match(ui, /id="becoming-delete-account-action"/, 'Delete Account needs an independent, visible account action');
+assert.match(ui, /class="becoming-account-deletion"/, 'Delete Account needs its own clearly separated section');
 assert.match(ui, /supabaseClient\.functions\.invoke\('delete-account'/, 'Deletion UI must call server endpoint');
 assert.match(ui, /result\.data\?\.deleted!==true/, 'Deletion UI must reject unconfirmed deletion');
 assert.match(ui, /becomingScrubSyncedCache\(departingAccountId\)/, 'Signout must scrub synced cache safely');
