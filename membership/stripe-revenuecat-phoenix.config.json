@@ -12,7 +12,7 @@
     {
       "tier": "standard",
       "period": "monthly",
-      "amountCents": 499,
+      "amountCents": 699,
       "productId": "becoming_monthly",
       "stripePriceId": null,
       "revenueCatProductId": null,
@@ -25,7 +25,7 @@
     {
       "tier": "standard",
       "period": "annual",
-      "amountCents": 3999,
+      "amountCents": 5999,
       "productId": "becoming_annual",
       "stripePriceId": null,
       "revenueCatProductId": null,
@@ -36,11 +36,11 @@
       "entitlementMode": "backend_expiring_prepay"
     }
   ],
-  "notes": "One proposed Premium price per period: $4.99 monthly recurring or $39.99 prepaid 12 months, no auto-renewal. Sponsorship donations are separate. Former inactive sandbox prices ($3.99/$29.99) are obsolete. Do not enable checkout, webhooks, or connect Stripe/RevenueCat until end-to-end verified.",
+  "notes": "Approved Dec 16, 2026: one Premium membership, $6.99 monthly recurring or $59.99 one-time prepaid for 12 months without auto-renewal. Sales-tax handling not yet selected; do not create Stripe prices or enable checkout before tax decision and end-to-end verification. Inactive older sandbox prices ($3.99/$29.99) must not be reused.",
   "sponsorship": {
     "status": "planning_only",
     "donationAmounts": "custom_or_full_annual",
-    "annualPassCents": 3999,
+    "annualPassCents": 5999,
     "applicantSelection": "free_eligible_drawing_pending_legal_review",
     "checkoutEnabled": false
   },
