@@ -27,8 +27,15 @@ jobs:
         with:
           node-version: '22'
       - name: Install isolated test build dependencies
-        run: npm install --no-audit --no-fund --package-lock=false
+        run: npm ci --no-audit --no-fund
       - name: Run Node-only test preflight (no secrets, deployment or payment calls)
         run: npm run test:preflight
+      - name: Confirm public signing remains blocked for Phoenix Test
+        run: |
+          if node scripts/check-production-readiness.mjs; then
+            echo '::error::Phoenix Test unexpectedly passed the public release guard.'
+            exit 1
+          fi
+          echo 'PASS: Test backend and payments remain blocked from public release.'
 
 # This workflow intentionally has no deploy, database, auth, payment, or write steps.
