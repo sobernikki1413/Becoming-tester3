@@ -5,6 +5,7 @@
   "description": "Isolated mobile beta project; never deploy as production",
   "scripts": {
     "prepare:web": "node scripts/prepare-web.mjs",
+    "prepare:production": "node scripts/prepare-production.mjs",
     "check:test": "node scripts/check-test-config.mjs",
     "cap:add:android": "npm run prepare:web && npx cap add android",
     "cap:add:ios": "npm run prepare:web && npx cap add ios",
