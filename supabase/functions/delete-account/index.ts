@@ -18,7 +18,14 @@ Deno.serve(async (request) => {
   const url = Deno.env.get("SUPABASE_URL");
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
   const adminKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  if (url !== "https://aqoaugennciniiwyduxd.supabase.co" || !anonKey || !adminKey) {
+  // Deployment-specific safety gate: never call a different project's auth admin.
+  // Set BECOMING_EXPECTED_SUPABASE_URL explicitly for each deployment.
+  // SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are supplied by the platform.
+  const expectedUrl = Deno.env.get("BECOMING_EXPECTED_SUPABASE_URL");
+  const validProjectUrl = (value: string | undefined) =>
+    /^https:\/\/[a-z0-9]{20}\.supabase\.co$/.test(value || "");
+  if (!validProjectUrl(url) || !validProjectUrl(expectedUrl) ||
+      url !== expectedUrl || !anonKey || !adminKey) {
     return reply(503, { error: "Deletion is unavailable" });
   }
 
