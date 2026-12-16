@@ -42,7 +42,7 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
       - name: Install Capacitor dependencies without modifying lockfiles
-        run: npm install --no-audit --no-fund --package-lock=false
+        run: npm ci --no-audit --no-fund
       - name: Verify Phoenix Test backend and prepare web assets
         run: npm run test:preflight
       - name: Generate native Android project (test only)
