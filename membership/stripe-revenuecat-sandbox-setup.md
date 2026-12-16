@@ -10,7 +10,7 @@ Status: **prepared, not connected**. No live checkout or Stripe Price IDs have b
 - One Premium membership with two billing periods, no affordability-based price tiers. Sponsorship is a separate future program. Monthly recurring purchases can use RevenueCat's `becoming_premium` subscription entitlement; prepaid annual passes require **separate time-limited entitlement handling**, not a lifetime one-time entitlement.
 - Test 3-day no-card trial and free essential support remain separate from paid activation.
 
-**Tax decision is pending:** whether advertised prices include applicable sales tax or tax is added at checkout. Do not create new Stripe prices until this is decided.\n\n## Catalog
+**Tax pricing decision (Dec 16, 2026):** applicable sales tax is added at checkout (tax-exclusive list prices of $6.99 / $59.99). Do not presume every purchase is taxable or that tax collection is authorized everywhere. Sandbox Stripe Tax settings were verified as `pending` (missing `head_office`) and tax registrations are empty; tax collection cannot yet be represented as configured. Confirm whether the business is registered or currently required to collect sales tax, select an appropriate Stripe product tax code, and review collection obligations before creating Stripe products/prices or enabling checkout.\n\n## Catalog
 The two proposed choices and their exact test amounts are recorded in `stripe-revenuecat-phoenix.config.json`. Product IDs in that file are **proposed internal slugs**, not real Stripe Price IDs or confirmed RevenueCat catalog identifiers.
 
 ## Safe account setup (requires account owner)
