@@ -12,7 +12,7 @@ assert.match(html,/id="auth-age-confirm" type="checkbox" required/,'Signup must 
 assert.match(html,/age_13_confirmed:true/,'Signup must send age confirmation to backend');
 assert.match(html,/supabaseClient\.auth\.signUp\(\{email,password/,'Signup must use server auth');
 assert.match(html,/becomingRequireConfirmedEmail\(result\.data\.user\)/,'Login must require verified email');
-assert.match(html,/over_email_send_rate_limit\|\|code==='over_request_rate_limit'/,'Rate-limited requests must have helpful feedback');
+assert.match(html,/code==='over_email_send_rate_limit'\|\|code==='over_request_rate_limit'/,'Rate-limited requests must have helpful feedback');
 assert.match(html,/becomingPasswordRecoveryActive/,'Password reset must require recovery flow');
 assert.match(html,/id="guest-help-login-button"/,'Public Help Me Now access must remain available');
 console.log('PASS: registration, email verification, age confirmation, rate-limit messaging, and public Help Me Now markers present.');
