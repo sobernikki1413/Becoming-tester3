@@ -82,8 +82,8 @@ assert.match(html,/sectionsWithSyncWarnings:pending/,'Readable export must discl
 
 // Approved single-price Membership preview; no misleading legacy tiers or enabled checkout.
 assert.match(html,/One Premium membership, two payment choices/,'One-membership preview must be visible');
-assert.ok(html.includes('<h5>Monthly Membership</h5><p class="becoming-plan-price">$4.99'),'New monthly amount must be visible');
-assert.ok(html.includes('<h5>Annual Membership</h5><p class="becoming-plan-price">$39.99'),'New annual amount must be visible');
+assert.ok(html.includes('<h5>Monthly Membership</h5><p class="becoming-plan-price">$6.99'),'New monthly amount must be visible');
+assert.ok(html.includes('<h5>Annual Membership</h5><p class="becoming-plan-price">$59.99'),'New annual amount must be visible');
 for (const oldPrice of ['$2.99','$3.99','$4.99','$19.99','$29.99','$39.99','$49.99']) assert.equal(html.includes(oldPrice),false,'Retired price in Phoenix Test UI: '+oldPrice);
 assert.match(html,/\.becoming-plan-options\{display:grid;grid-template-columns:minmax\(0,1fr\)/,'Membership options must stack on narrow screens');
 assert.equal(html.includes('<table class="membership-pricing"'),false,'Cramped three-column pricing table must not be rendered');
