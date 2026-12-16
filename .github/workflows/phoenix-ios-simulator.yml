@@ -37,7 +37,7 @@ jobs:
       - name: Show Xcode environment
         run: xcodebuild -version
       - name: Install test dependencies
-        run: npm install --no-audit --no-fund --package-lock=false
+        run: npm ci --no-audit --no-fund
       - name: Verify Phoenix Test web assets
         run: npm run test:preflight
       - name: Generate native iOS test project
