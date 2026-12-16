@@ -16,7 +16,8 @@ const userId='a5a5a5a5-5555-4555-8555-555555555555';
 const user={id:userId,email:'synthetic@example.invalid',email_confirmed_at:'2026-01-01'};
 const envBase={SUPABASE_URL:testUrl,SUPABASE_ANON_KEY:'synthetic-public',SUPABASE_SERVICE_ROLE_KEY:'synthetic-secret',BECOMING_EXPECTED_SUPABASE_URL:testUrl};
 const cases=[
-  {name:'missing expected project',env:{BECOMING_EXPECTED_SUPABASE_URL:undefined},status:503,deleted:0},
+  {name:'safe Phoenix fallback',env:{BECOMING_EXPECTED_SUPABASE_URL:undefined},status:200,deleted:1,responseDeleted:true},
+  {name:'production project without explicit approval',env:{BECOMING_EXPECTED_SUPABASE_URL:undefined,SUPABASE_URL:'https://ojdzrlcsmzuhtnnfbtlm.supabase.co'},status:503,deleted:0},
   {name:'mismatched project',env:{BECOMING_EXPECTED_SUPABASE_URL:'https://ojdzrlcsmzuhtnnfbtlm.supabase.co'},status:503,deleted:0},
   {name:'missing service credential',env:{SUPABASE_SERVICE_ROLE_KEY:undefined},status:503,deleted:0},
   {name:'no bearer token',token:null,status:401,deleted:0},
