@@ -2580,11 +2580,14 @@ render=function(){
       `<div class="card"><h3>Quick Start Guide</h3><p>Need a refresher? Revisit the short introduction anytime.</p>${b('Open Quick Start Guide','openQuickStartGuide()','soft')}</div>`);
   }
   if(page==='home'){
-    const key='becoming_quickstart_seen_v1_'+activeUser.id;
+    // Show the introduction only once per installation/browser, not on every login
+    // or when switching test accounts. Respect existing per-account seen markers.
+    const key='becoming_quickstart_seen_device_v1';
+    const previousKey='becoming_quickstart_seen_v1_'+activeUser.id;
     try{
       if(!localStorage.getItem(key)){
         localStorage.setItem(key,'1');
-        openQuickStartGuide();
+        if(!localStorage.getItem(previousKey))openQuickStartGuide();
       }
     }catch(e){console.warn('Quick Start preference unavailable',e)}
   }
