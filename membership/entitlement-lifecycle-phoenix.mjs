@@ -39,7 +39,7 @@ export function summarizeVerifiedLedger(events, {userId, now}) {
     if (eventIds.has(e.id)) { assert(eventIds.get(e.id) === signature, 'Conflicting duplicate event ID'); continue; }
     eventIds.set(e.id,signature);
     if (e.type === 'refund') { refunded.add(e.transactionId); continue; }
-    assert(e.amountCents === (e.kind === 'monthly' ? 499 : 3999), 'Amount does not match Phoenix plan');
+    assert(e.amountCents === (e.kind === 'monthly' ? 699 : 5999), 'Amount does not match Phoenix plan');
     if (e.kind === 'monthly') assert(validIso(e.providerEndsAt) && ms(e.providerEndsAt) > ms(e.purchasedAt), 'Verified monthly expiration required');
     else assert(e.providerEndsAt === undefined || e.providerEndsAt === null, 'Annual pass cannot have provider auto-renewal term');
     if (purchased.has(e.transactionId)) {
