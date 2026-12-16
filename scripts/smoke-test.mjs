@@ -15,6 +15,9 @@ assert.match(html, /age_13_confirmed:true/);
 assert.match(html, /id="auth-username"/);
 assert.match(html, /Private test copy:/);
 assert.match(html, /initAuth\(\);/);
+assert.match(html, /becoming_quickstart_seen_device_v1/, 'Guide must track a single welcome per device');
+assert.match(html, /becoming_quickstart_seen_v1_'\+activeUser\.id/, 'Previously seen guides must stay dismissed');
+assert.match(html, /Open Quick Start Guide/, 'Guide must remain reopenable in More');
 console.log(`PASS: ${inlineScripts.length} inline scripts parse, test backend and signup markers verified.`);
 console.log('Real sign-in, email delivery, mobile builds, and runtime behavior have not been tested.');
 
