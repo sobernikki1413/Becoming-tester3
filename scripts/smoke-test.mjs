@@ -23,3 +23,4 @@ console.log('Real sign-in, email delivery, mobile builds, and runtime behavior h
 
 // Run isolated privacy/storage regression checks alongside syntax smoke tests.
 await import('./privacy-regression-test.mjs');
+await import('./auth-registration-regression-test.mjs');
