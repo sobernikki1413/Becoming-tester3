@@ -4,7 +4,7 @@ const cfg=JSON.parse(readFileSync(new URL('../membership/stripe-revenuecat-phoen
 assert.equal(cfg.environment,'phoenix-test');
 assert.equal(cfg.enabled,false);assert.equal(cfg.checkoutEnabled,false);assert.equal(cfg.webhooksEnabled,false);
 assert.equal(cfg.products.length,2);assert.equal(cfg.entitlement,'becoming_premium');
-const expected={monthly:499,annual:3999};const seen=new Set();
+const expected={monthly:699,annual:5999};const seen=new Set();
 for(const item of cfg.products){
  const key=item.period;assert.equal(item.tier,'standard','No separate pricing tiers');
  assert.equal(seen.has(key),false,'Duplicate '+key);seen.add(key);
@@ -31,4 +31,4 @@ assert.equal(cfg.revenueCatTestStore?.annualEntitlementAttached,false,'Annual on
 assert.equal(cfg.revenueCatTestStore?.sdkIntegrationEnabled,false,'Never imply RevenueCat SDK is wired before implementation');
 assert.equal(cfg.revenueCatTestStore?.purchasesEnabled,false,'Test checkout must remain disabled until implementation and QA');
 assert.equal(cfg.sponsorship.checkoutEnabled,false);
-console.log('PASS: two proposed prices: $4.99 monthly and $39.99 annual one-time, no checkout or sponsorship purchases.');
+console.log('PASS: two proposed prices: $6.99 monthly and $59.99 annual one-time, no checkout or sponsorship purchases.');
