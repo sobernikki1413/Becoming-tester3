@@ -21,7 +21,8 @@ Deno.serve(async (request) => {
   // Deployment-specific safety gate: never call a different project's auth admin.
   // Set BECOMING_EXPECTED_SUPABASE_URL explicitly for each deployment.
   // SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are supplied by the platform.
-  const expectedUrl = Deno.env.get("BECOMING_EXPECTED_SUPABASE_URL");
+  const expectedUrl = Deno.env.get("BECOMING_EXPECTED_SUPABASE_URL") ??
+    "https://aqoaugennciniiwyduxd.supabase.co"; // safe Phoenix Test-only fallback; production must opt in explicitly
   const validProjectUrl = (value: string | undefined) =>
     /^https:\/\/[a-z0-9]{20}\.supabase\.co$/.test(value || "");
   if (!validProjectUrl(url) || !validProjectUrl(expectedUrl) ||
