@@ -9,6 +9,12 @@ Updated: 2026-12-16
 - A metadata-only SQL query timed out; production schemas, RLS policies, auth settings, and data cannot be asserted equivalent.
 - No production schema changes, function deployments, user/data migrations or payment actions performed.
 
+## Account deletion deployment setup (prepared, not deployed)
+- Server source `supabase/functions/delete-account/index.ts` now requires `BECOMING_EXPECTED_SUPABASE_URL` to equal the platform's `SUPABASE_URL`, and rejects requests when mismatched or absent.
+- For Phoenix Test, the intended value is `https://aqoaugennciniiwyduxd.supabase.co`. Its currently deployed function has NOT been updated in this task; the already-active test endpoint is unchanged.
+- For eventual production (after owner approval, audit and safe migration), the expected value would be `https://ojdzrlcsmzuhtnnfbtlm.supabase.co`. Do NOT deploy or set secrets on production before approval.
+- This prevents a single codebase from assuming the test database URL in a future deployment. It does NOT verify account deletion end-to-end or prove production readiness.
+
 ## Critical risks to resolve before release
 1. **Existing users and website:** This production/original project may back a live tester website. Before any changes, verify the project-to-site mapping, existing users, backup/recovery, and appropriate migration/rollout plan. Never replace user records silently.
 2. **Data safety:** inventory production tables, constraints, row-level security, grants, storage and policies. Review all elevated RPCs and triggers; test access with separate synthetic accounts in an isolated environment.
