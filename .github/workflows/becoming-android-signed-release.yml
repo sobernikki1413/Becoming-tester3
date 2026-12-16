@@ -56,37 +56,37 @@ jobs:
           cp capacitor.production.config.json capacitor.config.json
           npm run prepare:web
           npx cap add android
-      - name: Configure signing only on ephemeral build runner
+      - name: Configure signing and build on ephemeral runner
         env:
           KEYSTORE_BASE64: ${{ secrets.BECOMING_UPLOAD_KEYSTORE_BASE64 }}
-          STORE_PASSWORD: ${{ secrets.BECOMING_UPLOAD_STORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.BECOMING_UPLOAD_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.BECOMING_UPLOAD_KEY_PASSWORD }}
+          BECOMING_STORE_PASSWORD: ${{ secrets.BECOMING_UPLOAD_STORE_PASSWORD }}
+          BECOMING_KEY_ALIAS: ${{ secrets.BECOMING_UPLOAD_KEY_ALIAS }}
+          BECOMING_KEY_PASSWORD: ${{ secrets.BECOMING_UPLOAD_KEY_PASSWORD }}
         run: |
+          set -euo pipefail
           umask 077
-          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/becoming-upload-key.jks"
-          test -s "$RUNNER_TEMP/becoming-upload-key.jks"
-          {
-            echo 'android {'
-            echo '  signingConfigs {'
-            echo '    becomingRelease {'
-            echo '      storeFile file(System.getenv("BECOMING_KEYSTORE_PATH"))'
-            echo '      storePassword System.getenv("BECOMING_STORE_PASSWORD")'
-            echo '      keyAlias System.getenv("BECOMING_KEY_ALIAS")'
-            echo '      keyPassword System.getenv("BECOMING_KEY_PASSWORD")'
-            echo '    }'
-            echo '  }'
-            echo '  buildTypes { release { signingConfig signingConfigs.becomingRelease } }'
-            echo '}'
-          } >> android/app/build.gradle
-          echo "BECOMING_KEYSTORE_PATH=$RUNNER_TEMP/becoming-upload-key.jks" >> "$GITHUB_ENV"
-          echo "BECOMING_STORE_PASSWORD=$STORE_PASSWORD" >> "$GITHUB_ENV"
-          echo "BECOMING_KEY_ALIAS=$KEY_ALIAS" >> "$GITHUB_ENV"
-          echo "BECOMING_KEY_PASSWORD=$KEY_PASSWORD" >> "$GITHUB_ENV"
-          echo "::add-mask::$STORE_PASSWORD"
-          echo "::add-mask::$KEY_PASSWORD"
-      - name: Build signed Android App Bundle
-        run: |
+          echo "::add-mask::$BECOMING_STORE_PASSWORD"
+          echo "::add-mask::$BECOMING_KEY_PASSWORD"
+          export BECOMING_KEYSTORE_PATH="$RUNNER_TEMP/becoming-upload-key.p12"
+          trap 'rm -f "$BECOMING_KEYSTORE_PATH"' EXIT
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$BECOMING_KEYSTORE_PATH"
+          test -s "$BECOMING_KEYSTORE_PATH"
+          keytool -list -keystore "$BECOMING_KEYSTORE_PATH" -storetype PKCS12 -storepass "$BECOMING_STORE_PASSWORD" -alias "$BECOMING_KEY_ALIAS" > /dev/null
+          cat >> android/app/build.gradle <<'GRADLE'
+          android {
+            signingConfigs {
+              becomingRelease {
+                storeFile file(System.getenv("BECOMING_KEYSTORE_PATH"))
+                storePassword System.getenv("BECOMING_STORE_PASSWORD")
+                keyAlias System.getenv("BECOMING_KEY_ALIAS")
+                keyPassword System.getenv("BECOMING_KEY_PASSWORD")
+              }
+            }
+            buildTypes {
+              release { signingConfig signingConfigs.becomingRelease }
+            }
+          }
+          GRADLE
           cd android
           chmod +x ./gradlew
           ./gradlew :app:bundleRelease --no-daemon --max-workers=2
