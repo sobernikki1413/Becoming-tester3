@@ -2421,6 +2421,7 @@ function becomingOpenAccountDeletion(){
     for(const section of cloudSections)localStorage.removeItem('becoming_cloud_cache_v1_'+account+'_'+section);
     localStorage.removeItem(pendingStorageKey(account));
     localStorage.removeItem(becomingLockKey(account));
+    localStorage.removeItem('becoming_preferences_'+account);
    }catch{deviceCleared=false}
    dialog.close();
    if(activeUser?.id!==account)return;
