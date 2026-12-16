@@ -1,8 +1,8 @@
-> **Current approved pricing proposal (December 12, 2026):** One Premium membership: $4.99/month (auto-renew) or $39.99/year (one-time, 12 months, no auto-renew). Separate sponsorship donations planned. The two former Stripe sandbox products — $3.99 monthly and $29.99 annual — are **inactive and obsolete** and must not be used for checkout. This supersedes old references below. Neither checkout nor live payment processing is enabled.
+> **Current approved pricing (December 16, 2026):** One Premium membership: $6.99/month (auto-renew) or $59.99/year (one-time, 12 months, no auto-renew). Separate sponsorship donations planned. The two former Stripe sandbox products — $3.99 monthly and $29.99 annual — are **inactive and obsolete** and must not be used for checkout. This supersedes old references below. Neither checkout nor live payment processing is enabled.
 
 # Becoming — Stripe + RevenueCat Sandbox Setup (Phoenix Test only)
 
-Status: **prepared, not connected**. No live checkout, account keys, or RevenueCat product IDs have been configured. Do not enable checkout or webhooks while these are missing.
+Status: **prepared, not connected**. No live checkout or Stripe Price IDs have been configured. RevenueCat Test Store configuration is recorded but not provider-verified. Do not enable checkout or webhooks while these are missing.
 
 ## Approved direction
 - Website: Stripe Billing connected through RevenueCat Web.
@@ -10,13 +10,13 @@ Status: **prepared, not connected**. No live checkout, account keys, or RevenueC
 - One Premium membership with two billing periods, no affordability-based price tiers. Sponsorship is a separate future program. Monthly recurring purchases can use RevenueCat's `becoming_premium` subscription entitlement; prepaid annual passes require **separate time-limited entitlement handling**, not a lifetime one-time entitlement.
 - Test 3-day no-card trial and free essential support remain separate from paid activation.
 
-## Catalog
+**Tax decision is pending:** whether advertised prices include applicable sales tax or tax is added at checkout. Do not create new Stripe prices until this is decided.\n\n## Catalog
 The two proposed choices and their exact test amounts are recorded in `stripe-revenuecat-phoenix.config.json`. Product IDs in that file are **proposed internal slugs**, not real Stripe Price IDs or confirmed RevenueCat catalog identifiers.
 
 ## Safe account setup (requires account owner)
 1. Create or select a **Stripe sandbox**; do not switch to live mode.
 2. In RevenueCat create a **separate Phoenix Test project** and connect that Stripe sandbox. Stripe sandboxes need their own RevenueCat Stripe app install and web config.
-3. **Start with just two sandbox products**: monthly ($4.99, automatic renewal) and annual ($39.99, **one-time payment for 12 months, no automatic renewal**). Do **not** configure the annual pass as a recurring Stripe subscription.
+3. **Start with just two sandbox products**: monthly ($6.99, automatic renewal) and annual ($59.99, **one-time payment for 12 months, no automatic renewal**). Do **not** configure the annual pass as a recurring Stripe subscription.
    - Monthly: create a recurring monthly Stripe test price; import/configure it for RevenueCat's monthly `becoming_premium` subscription entitlement.
    - Annual: create a one-time purchase test price. **Do not attach it directly to the ordinary RevenueCat non-consumable/consumable premium entitlement**, because that can grant permanent access. The trusted Becoming backend must grant exactly 12 months based on a verified paid event and must enforce expiry. Check provider support for repeat purchases before finalizing the one-time product type.
    - Do not add more pricing tiers; keep one monthly and one annual membership.
@@ -38,14 +38,14 @@ The two proposed choices and their exact test amounts are recorded in `stripe-re
 ## Sandbox inventory (verified from existing setup records)
 - Old sandbox monthly: $3.99, product `prod_VnTWNdkpqzIQQo`, price `price_1UlsZDJ8wZEvAppjm3iYD58E`. **Inactive and obsolete**.
 - Old sandbox annual: $29.99, product `prod_VnTa1Cva1qapNc`, price `price_1Ulsd0J8wZEvAppjwv5meBPa`. **Inactive and obsolete**.
-- **Next two new sandbox prices:** $4.99 recurring monthly and $39.99 one-time annual; these are not created or connected yet. Do not reuse the old products or activate checkout.
+- **Next two new sandbox prices:** $6.99 recurring monthly and $59.99 one-time annual; these are not created or connected yet. Do not reuse the old products or activate checkout.
 - The user has not yet configured sales tax collection. Before creating Stripe products/prices, confirm sales tax handling and whether amounts are tax-inclusive or tax-exclusive; review applicable tax obligations before real billing. Do not guess tax codes.
 - The Phoenix Test backend must securely grant and revoke exactly 12 months of annual access without a second charge; simulated events alone are not provider integration tests.
 
 ## First two sandbox acceptance tests
 
-1. **Monthly — $4.99**: fictional user buys once in Stripe sandbox; verify exact charge, entitlement, current paid-through date, a renewal event extending access only after confirmed payment, duplicate webhook idempotency, cancellation stopping future charges while preserving paid-through access, and eventual expiry. Test with sandbox-appropriate accelerated time/event simulations, but do not claim a real billing cycle was observed.
-2. **Annual Pass — $39.99**: fictional user makes exactly **one non-recurring test payment**; server grants 12 months of Premium and retains its end date; verify there is **no subscription object, recurring invoice, scheduled payment or second charge**. At expiry the Premium access must stop unless another independent entitlement remains. The member may deliberately buy another annual pass; ensure a new purchase can succeed after expiration. Test expiry with an isolated time-controlled fixture or safe fictional account, not a live member.
+1. **Monthly — $6.99**: fictional user buys once in Stripe sandbox; verify exact charge, entitlement, current paid-through date, a renewal event extending access only after confirmed payment, duplicate webhook idempotency, cancellation stopping future charges while preserving paid-through access, and eventual expiry. Test with sandbox-appropriate accelerated time/event simulations, but do not claim a real billing cycle was observed.
+2. **Annual Pass — $59.99**: fictional user makes exactly **one non-recurring test payment**; server grants 12 months of Premium and retains its end date; verify there is **no subscription object, recurring invoice, scheduled payment or second charge**. At expiry the Premium access must stop unless another independent entitlement remains. The member may deliberately buy another annual pass; ensure a new purchase can succeed after expiration. Test expiry with an isolated time-controlled fixture or safe fictional account, not a live member.
 3. For both, confirm receipts, account mapping, refunds, free features after expiry and correct status in the member dashboard.
 4. **Do not create extra tier prices or enable checkout** until these two tests pass and the annual one-time product behavior is supported end-to-end.
 
