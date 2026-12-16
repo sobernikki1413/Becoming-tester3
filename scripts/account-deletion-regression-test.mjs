@@ -14,6 +14,9 @@ assert.match(ui, /result\.data\?\.deleted!==true/, 'Deletion UI must reject unco
 assert.match(ui, /becomingScrubSyncedCache\(departingAccountId\)/, 'Signout must scrub synced cache safely');
 
 assert.match(functionCode, /request\.method !== "POST"/, 'Deletion must reject non-POST methods');
+assert.match(functionCode, /BECOMING_EXPECTED_SUPABASE_URL/, 'Deletion function must require explicit approved project URL');
+assert.match(functionCode, /url !== expectedUrl/, 'Deletion function must reject a different Supabase project');
+assert.doesNotMatch(functionCode, /url !== "https:\/\/aqoaugennciniiwyduxd\.supabase\.co"/, 'Deletion function must not be hard-coded to Phoenix Test');
 assert.match(functionCode, /Authorization.*Bearer/, 'Deletion must require authenticated bearer token');
 assert.match(functionCode, /auth\.auth\.getUser\(token\)/, 'Deletion must validate signed-in user');
 assert.match(functionCode, /signInWithPassword/, 'Deletion must reverify password');
