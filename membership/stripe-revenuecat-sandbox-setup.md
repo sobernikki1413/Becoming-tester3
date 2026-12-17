@@ -2,7 +2,7 @@
 
 # Becoming — Stripe + RevenueCat Sandbox Setup (Phoenix Test only)
 
-Status: **prepared, not connected**. No live checkout or Stripe Price IDs have been configured. RevenueCat Test Store configuration is recorded but not provider-verified. Do not enable checkout or webhooks while these are missing.
+Status: **sandbox Stripe products and prices created December 17, 2026; not connected to checkout or RevenueCat**. No live checkout has been configured. RevenueCat Test Store configuration is recorded but not provider-verified. Do not enable checkout or webhooks while these are missing.
 
 ## Approved direction
 - Website: Stripe Billing connected through RevenueCat Web.
@@ -10,7 +10,7 @@ Status: **prepared, not connected**. No live checkout or Stripe Price IDs have b
 - One Premium membership with two billing periods, no affordability-based price tiers. Sponsorship is a separate future program. Monthly recurring purchases can use RevenueCat's `becoming_premium` subscription entitlement; prepaid annual passes require **separate time-limited entitlement handling**, not a lifetime one-time entitlement.
 - Test 3-day no-card trial and free essential support remain separate from paid activation.
 
-**Tax pricing decision (Dec 16, 2026):** applicable sales tax is added at checkout (tax-exclusive list prices of $6.99 / $59.99). Do not presume every purchase is taxable or that tax collection is authorized everywhere. Sandbox Stripe Tax settings were verified as `pending` (missing `head_office`) and tax registrations are empty; tax collection cannot yet be represented as configured. Confirm whether the business is registered or currently required to collect sales tax, select an appropriate Stripe product tax code, and review collection obligations before creating Stripe products/prices or enabling checkout.\n\n## Catalog
+**Tax pricing decision (Dec 16, 2026; compliance still unresolved):** applicable sales tax is added at checkout (tax-exclusive list prices of $6.99 / $59.99). Do not presume every purchase is taxable or that tax collection is authorized everywhere. Sandbox Stripe Tax settings were verified as `pending` (missing `head_office`) and tax registrations are empty; tax collection cannot yet be represented as configured. Confirm whether the business is registered or currently required to collect sales tax, select an appropriate Stripe product tax code, and review collection obligations before creating Stripe products/prices or enabling checkout.\n\n## Catalog
 The two proposed choices and their exact test amounts are recorded in `stripe-revenuecat-phoenix.config.json`. Product IDs in that file are **proposed internal slugs**, not real Stripe Price IDs or confirmed RevenueCat catalog identifiers.
 
 ## Safe account setup (requires account owner)
@@ -38,8 +38,8 @@ The two proposed choices and their exact test amounts are recorded in `stripe-re
 ## Sandbox inventory (verified from existing setup records)
 - Old sandbox monthly: $3.99, product `prod_VnTWNdkpqzIQQo`, price `price_1UlsZDJ8wZEvAppjm3iYD58E`. **Inactive and obsolete**.
 - Old sandbox annual: $29.99, product `prod_VnTa1Cva1qapNc`, price `price_1Ulsd0J8wZEvAppjwv5meBPa`. **Inactive and obsolete**.
-- **Next two new sandbox prices:** $6.99 recurring monthly and $59.99 one-time annual; these are not created or connected yet. Do not reuse the old products or activate checkout.
-- The user has not yet configured sales tax collection. Before creating Stripe products/prices, confirm sales tax handling and whether amounts are tax-inclusive or tax-exclusive; review applicable tax obligations before real billing. Do not guess tax codes.
+- **New verified sandbox catalog (Dec 17):** $6.99 monthly recurring product `prod_VpLg58vqZGe3NS`, price `price_1UngymJ8wZEvAppjUx7el9ZO`; $59.99 one-time annual product `prod_VpLg6kR6IAptRN`, price `price_1UngyoJ8wZEvAppjWuM4KGXy`. Products and prices exist only in Stripe sandbox. They are not connected to checkout or RevenueCat. Do not reuse old prices or activate checkout.
+- The user has not yet configured sales tax collection. Sandbox products/prices were created for testing with tax behavior unspecified and no automatic tax collection. Before real billing, confirm sales tax handling, tax-exclusive pricing, product tax classification, and applicable tax registrations; do not enable checkout until verified. Do not guess tax codes.
 - The Phoenix Test backend must securely grant and revoke exactly 12 months of annual access without a second charge; simulated events alone are not provider integration tests.
 
 ## First two sandbox acceptance tests
