@@ -15,4 +15,6 @@ assert.match(html,/becomingRequireConfirmedEmail\(result\.data\.user\)/,'Login m
 assert.match(html,/code==='over_email_send_rate_limit'\|\|code==='over_request_rate_limit'/,'Rate-limited requests must have helpful feedback');
 assert.match(html,/becomingPasswordRecoveryActive/,'Password reset must require recovery flow');
 assert.match(html,/id="guest-help-login-button"/,'Public Help Me Now access must remain available');
+assert.match(html,/id="becoming-public-account-help"/,'Sign-in screen must provide account and deletion help without requiring login');
+assert.match(html,/mailto:nikkisober1413@gmail\.com\?subject=Becoming%20account%20help/,'Public account help link must use owner-selected support address');
 console.log('PASS: registration, email verification, age confirmation, rate-limit messaging, and public Help Me Now markers present.');
