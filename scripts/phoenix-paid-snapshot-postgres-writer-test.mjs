@@ -3,21 +3,23 @@ import {createPhoenixVerifiedSnapshotWriter} from '../membership/phoenix-paid-sn
 const account='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',verifiedAt='2026-12-17T12:00:00.000Z';
 const observed=[];
 const writer=createPhoenixVerifiedSnapshotWriter({query:async (sql,params)=>{
- observed.push({sql,params});return {rows:[{applied:true}]};
+ observed.push({sql,params});return {rows:[{reconciliation:{snapshot_stored:true,membership_applied:true,reason:null}}]};
 }});
 const record={userId:account,monthlyUntil:'2027-01-17T12:00:00.000Z',annualUntil:null,verifiedAt};
 assert.equal(await writer(record),true);
 assert.equal(observed.length,1);
-assert.match(observed[0].sql,/record_verified_paid_snapshot\(\$1::uuid,\$2::timestamptz,\$3::timestamptz,\$4::timestamptz\)/);
+assert.match(observed[0].sql,/record_and_apply_verified_paid_snapshot\(\$1::uuid,\$2::timestamptz,\$3::timestamptz,\$4::timestamptz\)/);
 assert.deepEqual(observed[0].params,[account,record.monthlyUntil,null,verifiedAt]);
 await assert.rejects(()=>writer({...record,userId:"evil';drop table"}),/Invalid/);
 await assert.rejects(()=>writer({...record,monthlyUntil:'2000-01-01T00:00:00.000Z'}),/not active/);
 await assert.rejects(()=>writer({...record,annualUntil:'garbage'}),/Invalid/);
 assert.equal(observed.length,1,'Invalid values must not reach database');
-const stale=createPhoenixVerifiedSnapshotWriter({query:async()=>({rows:[{applied:false}]})});
+const stale=createPhoenixVerifiedSnapshotWriter({query:async()=>({rows:[{reconciliation:{snapshot_stored:false,membership_applied:false,reason:'stale_or_duplicate'}}]})});
 assert.equal(await stale(record),false,'Stale database writes must be recognized without error');
+const preserved=createPhoenixVerifiedSnapshotWriter({query:async()=>({rows:[{reconciliation:{snapshot_stored:true,membership_applied:false,reason:'preserved_nonpayment_grant'}}]})});
+assert.equal(await preserved(record),true,'Existing admin or scholarship access is not overwritten');
 const broken=createPhoenixVerifiedSnapshotWriter({query:async()=>({rows:[]})});
 await assert.rejects(()=>broken(record),/Unconfirmed/);
 const unavailable=createPhoenixVerifiedSnapshotWriter({query:async()=>{throw Error('offline')}});
 await assert.rejects(()=>unavailable(record),/offline/);
-console.log('PASS: parameterized server-only snapshot writer, invalid claims denied, stale and failed DB writes; no real database mutation.');
+console.log('PASS: atomic server-only membership writer, invalid claims denied, stale and failed DB writes; no real database mutation.');
