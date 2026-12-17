@@ -2,8 +2,7 @@
 // events, re-reads current subscription state, and NEVER writes entitlements.
 // This is not deployed and may not be used as the production payment endpoint.
 import {verifyRevenueCatWebhook} from './revenuecat-webhook-phoenix.mjs';
-import {reconcileVerifiedPremium} from './reconcile-verified-premium-phoenix.mjs';
-import {summarizeVerifiedLedger} from './entitlement-lifecycle-phoenix.mjs';
+import {createPhoenixVerifiedReconciler} from './phoenix-verified-reconciliation-service.mjs';
 
 export async function inspectSignedRevenueCatRequest({
  request, expectedAuthorization, signingSecret, readMonthlyStatus,
@@ -30,23 +29,12 @@ export async function inspectSignedRevenueCatRequest({
  // Events are only triggers. Their entitlement claims are never trusted.
  // A cancellation may still be paid through expiry; re-read provider status.
  try{
-  const monthly=await readMonthlyStatus(event.userId);
-  const annualEvents=await getVerifiedAnnualEvents(event.userId);
-  const premium=reconcileVerifiedPremium({userId:event.userId,now:now.toISOString(),monthly,annualEvents});
-  // Optional test-only server persistence hook: receive independently checked
-  // expiration values, never webhook-supplied membership claims or credentials.
-  // Existing inspection mode deliberately performs no writes.
-  if(writeVerifiedSnapshot!==null){
-   if(typeof writeVerifiedSnapshot!=='function')throw Error('Trusted snapshot writer required');
-   const annual=summarizeVerifiedLedger(annualEvents,{userId:event.userId,now:now.toISOString()});
-   const stored=await writeVerifiedSnapshot({
-    userId:event.userId,
-    monthlyUntil:premium.monthlyActive?monthly.premiumUntil:null,
-    annualUntil:annual.premiumActive?annual.premiumUntil:null,
-    verifiedAt:now.toISOString()
-   });
-   if(stored!==true&&stored!==false)throw Error('Snapshot write not confirmed');
-  }
+  // Reuse the same trusted provider refresh and atomic snapshot pathway
+  // intended for later sign-in reconciliation. This is still NOT deployed.
+  const reconcile=createPhoenixVerifiedReconciler({
+   readMonthlyStatus,getVerifiedAnnualEvents,writeVerifiedSnapshot
+  });
+  await reconcile({userId:event.userId,now});
   // NEVER return private account IDs, payment references, or member access to webhook caller.
   // This writes only a private snapshot; member entitlements are not granted here.
   return new Response(null,{status:202});
