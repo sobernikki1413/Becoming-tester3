@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const migration=fs.readFileSync('membership/phoenix-verified-paid-snapshot-storage.sql','utf8');
+assert.match(migration,/verified_paid_snapshots \(/);
+assert.match(migration,/on delete cascade/i);
+assert.match(migration,/enable row level security/i);
+assert.match(migration,/revoke all on becoming_billing_internal\.verified_paid_snapshots from public,anon,authenticated/i);
+assert.match(migration,/grant select,insert,update on becoming_billing_internal\.verified_paid_snapshots to service_role/i);
+assert.match(migration,/where becoming_billing_internal\.verified_paid_snapshots\.verified_at < excluded\.verified_at/i);
+assert.match(migration,/p_verified_at < now\(\)-interval '5 minutes'/i);
+assert.match(migration,/return v_rows=1;/i);
+assert.match(migration,/revoke all on function becoming_billing_internal\.record_verified_paid_snapshot\(uuid,timestamptz,timestamptz,timestamptz\)\s+from public,anon,authenticated/i);
+assert.doesNotMatch(migration,/update public\.becoming_memberships/i,'New snapshot writer must not alter grants, trials or scholarships');
+console.log('PASS: isolated verified paid snapshot schema and privileged writer definition. Live schema and stale rejection checked separately.');
