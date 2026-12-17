@@ -38,4 +38,29 @@ response=await inspectSignedRevenueCatRequest({request:await signedRequest(),...
 assert.equal(response.status,503,'Provider failure must be retriable, not acknowledged');
 response=await inspectSignedRevenueCatRequest({request:await signedRequest(),...deps,getVerifiedAnnualEvents:async()=>[{id:'bad',userId:'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',kind:'annual'}]});
 assert.equal(response.status,503,'Cross-account ledger data must not be accepted');
+let writes=[];
+const writer=async snapshot=>{writes.push(snapshot);return true};
+response=await inspectSignedRevenueCatRequest({request:await signedRequest(),...deps,writeVerifiedSnapshot:writer});
+assert.equal(response.status,202);
+assert.deepEqual(writes,[{userId,monthlyUntil:null,annualUntil:null,verifiedAt:now.toISOString()}]);
+response=await inspectSignedRevenueCatRequest({request:await signedRequest({changeAuth:true}),...deps,writeVerifiedSnapshot:writer});
+assert.equal(response.status,401);assert.equal(writes.length,1,'Unauthenticated webhook cannot write snapshot');
+const validAnnual=[{id:'annual-1',userId,transactionId:'annual-tx',kind:'annual',type:'purchase',purchasedAt:'2026-12-01T12:00:00.000Z',amountCents:5999}];
+response=await inspectSignedRevenueCatRequest({request:await signedRequest(),...deps,
+ getVerifiedAnnualEvents:async()=>validAnnual,
+ readMonthlyStatus:async()=>({...monthly,active:true,premiumUntil:'2027-01-01T12:00:00.000Z'}),
+ writeVerifiedSnapshot:writer});
+assert.equal(response.status,202);
+assert.deepEqual(writes[1],{userId,monthlyUntil:'2027-01-01T12:00:00.000Z',annualUntil:'2027-12-01T12:00:00.000Z',verifiedAt:now.toISOString()});
+response=await inspectSignedRevenueCatRequest({request:await signedRequest(),...deps,
+ getVerifiedAnnualEvents:async()=>[...validAnnual,{id:'refund-1',userId,transactionId:'annual-tx',kind:'annual',type:'refund',purchasedAt:'2026-12-02T12:00:00.000Z'}],
+ writeVerifiedSnapshot:writer});
+assert.equal(response.status,202);
+assert.equal(writes[2].annualUntil,null,'Refund removes annual snapshot access');
+response=await inspectSignedRevenueCatRequest({request:await signedRequest(),...deps,writeVerifiedSnapshot:async()=>{throw Error('Database unreachable')}});
+assert.equal(response.status,503,'Database failure must be retriable');
+response=await inspectSignedRevenueCatRequest({request:await signedRequest(),...deps,writeVerifiedSnapshot:async()=>undefined});
+assert.equal(response.status,503,'Unconfirmed write must not acknowledge webhook');
+response=await inspectSignedRevenueCatRequest({request:await signedRequest(),...deps,writeVerifiedSnapshot:async()=>false});
+assert.equal(response.status,202,'Stale snapshot safely rejected without granting membership');
 console.log('PASS: signed RevenueCat webhook HTTP boundary, provider revalidation, unauthorized rejection and retriable failures; no DB mutation or billing.');
