@@ -37,8 +37,8 @@ export function createPhoenixWebCheckout({stripe,prices,allowedOrigin}){
    success_url:successUrl,cancel_url:cancelUrl,
    // Automatic tax is intentionally NOT enabled until registration/tax setup is approved.
    // Do not infer tax collection obligations from the buyer's location.
-  },{idempotencyKey:'becoming-phoenix-checkout-'+authenticatedUserId+'-'+plan+'-'+crypto.randomUUID()});
-  assert(session&&session.mode===selected.mode&&session.livemode===false&&typeof session.url==='string'&&session.url.startsWith('https://checkout.stripe.com/'),
+  });
+  assert(session&&session.mode===selected.mode&&session.livemode===false&&typeof session.id==='string'&&session.id.startsWith('cs_test_')&&typeof session.url==='string'&&new URL(session.url).origin==='https://checkout.stripe.com',
    'Invalid or live Stripe checkout session');
   return Object.freeze({url:session.url,sessionId:session.id});
  };
