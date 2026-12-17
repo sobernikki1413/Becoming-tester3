@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const retired=fs.readFileSync('membership/phoenix-disable-unsafe-legacy-payment-activation.sql','utf8');
+const unsafe=fs.readFileSync('membership/activate-verified-event-phoenix.sql','utf8');
+const billing=JSON.parse(fs.readFileSync('membership/stripe-revenuecat-phoenix.config.json','utf8'));
+assert.match(unsafe,/v_until\s*:=\s*greatest\s*\(\s*now\(\)/i,'Historical routine must be recognized as legacy additive');
+assert.match(retired,/create or replace function becoming_billing_internal\.activate_verified_event/i);
+assert.match(retired,/raise exception 'Legacy fixed-term payment activation is disabled/i);
+assert.match(retired,/revoke all on function becoming_billing_internal\.activate_verified_event\(bigint\) from public,anon,authenticated,service_role/i);
+assert.equal(billing.enabled,false);
+assert.equal(billing.checkoutEnabled,false);
+console.log('PASS: unsafe additive Phoenix membership activation is retired in applied migration; billing remains disabled.');
