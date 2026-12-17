@@ -7,6 +7,7 @@ const prod = JSON.parse(fs.readFileSync('capacitor.production.config.json','utf8
 const billing = JSON.parse(fs.readFileSync('membership/stripe-revenuecat-phoenix.config.json','utf8'));
 const adapter = fs.readFileSync('src/revenuecat-phoenix.js','utf8');
 const prep = fs.readFileSync('scripts/prepare-web.mjs','utf8');
+const submission = JSON.parse(fs.readFileSync('release/store-submission-verification.json','utf8'));
 const problems = [];
 const requireCheck = (ok, message) => { if (!ok) problems.push(message); };
 
@@ -23,6 +24,30 @@ requireCheck(billing.products?.every(p => p.revenueCatProductId), 'Store/Revenue
 requireCheck(!billing.revenueCatTestStore?.publicSdkKey?.startsWith('test_'), 'Billing file still includes RevenueCat Test Store key.');
 requireCheck(!prep.includes('Missing RevenueCat TEST Store SDK key'), 'Web preparation still requires RevenueCat Test Store.');
 requireCheck(!adapter.includes('becomingRevenueCatTest'), 'Native adapter is still Phoenix Test only.');
+
+// Submission claims require explicit evidence and owner approval, not a
+// green simulator build, synthetic billing fixture or unchecked URL field.
+for (const [key,label] of Object.entries({
+  productionBackendAudited:'Production database security and site mapping not audited.',
+  productionAccountDeletionVerified:'Production account deletion not independently verified.',
+  realDeviceAndroidPassed:'Physical Android release acceptance not passed.',
+  realDeviceIosPassed:'Physical iPhone release acceptance not passed.',
+  nativeBillingSandboxVerified:'Native store purchases and verified entitlement cycle not passed.',
+  privacyDisclosuresReviewed:'Store privacy and data-safety statements not reviewed.',
+  appStoreListingApproved:'App Store submission metadata not approved.',
+  googlePlayListingApproved:'Google Play submission metadata not approved.',
+  ownerReleaseApproved:'Owner has not approved the release candidate.'
+})) requireCheck(submission[key] === true,label);
+for (const [key,label] of Object.entries({
+ privacyPolicyUrl:'Public HTTPS privacy policy URL not approved.',
+ accountDeletionUrl:'Public HTTPS account deletion URL not approved.',
+ supportUrl:'Public HTTPS support URL not approved.'
+})) {
+ let valid=false;
+ try {const url=new URL(submission[key]);valid=url.protocol==='https:' && Boolean(url.hostname) && !url.username && !url.password && !url.hash && !/^(localhost|127\\.|10\\.|192\\.168\\.)/i.test(url.hostname);}
+ catch {/* Missing or invalid URL fails closed. */}
+ requireCheck(valid,label);
+}
 
 if (problems.length) {
   console.error('BLOCKED: Becoming public release is NOT ready. Unresolved items:');
