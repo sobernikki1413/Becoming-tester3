@@ -2,11 +2,11 @@ import assert from 'node:assert/strict';
 import {createPhoenixCheckoutVerifier} from '../membership/stripe-checkout-verification-phoenix.mjs';
 const user='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const sid='cs_test_synthetic123';
-let current,items,reads=0;
+let current,items,payment,reads=0,paymentReads=0;
 const stripe={checkout:{sessions:{
  retrieve:async id=>{reads++;assert.equal(id,sid);return current},
  listLineItems:async id=>{assert.equal(id,sid);return items}
-}}};
+}},paymentIntents:{retrieve:async id=>{paymentReads++;assert.equal(id,'pi_synthetic123');return payment}}};
 const verify=createPhoenixCheckoutVerifier({stripe});
 function fixture(plan){
  const monthly=plan==='monthly';
@@ -17,6 +17,7 @@ function fixture(plan){
   mode:monthly?'subscription':'payment',amount_total:amount,
   subscription:monthly?'sub_synthetic':null,
   payment_intent:monthly?null:'pi_synthetic123'};
+ payment={id:'pi_synthetic123',livemode:false,status:'succeeded',currency:'usd',amount:5999,amount_received:5999,metadata:{becoming_account_id:user,becoming_plan:'annual'}};
  items={has_more:false,data:[{price:{id:monthly?
   'price_1UngymJ8wZEvAppjUx7el9ZO':'price_1UngyoJ8wZEvAppjWuM4KGXy'},
   quantity:1,amount_total:amount}]};
@@ -25,11 +26,13 @@ fixture('monthly');
 let result=await verify({sessionId:sid,expectedUserId:user});
 assert.equal(result.verifiedPayment,true);assert.equal(result.entitlementGranted,false);
 assert.equal(result.subscriptionId,'sub_synthetic');
+assert.equal(paymentReads,0,'Monthly verification must not treat Checkout as paid-through subscription');
 fixture('annual');
 result=await verify({sessionId:sid,expectedUserId:user});
 assert.equal(result.plan,'annual');assert.equal(result.subscriptionId,null);
 assert.equal(result.entitlementGranted,false);
 assert.equal(result.paymentIntentId,'pi_synthetic123');
+assert.equal(paymentReads,1,'Annual verification must reread Stripe payment intent');
 async function reject(edit){
  fixture('annual');edit();
  await assert.rejects(()=>verify({sessionId:sid,expectedUserId:user}));
@@ -49,6 +52,13 @@ await reject(()=>items.data[0].quantity=2);
 await reject(()=>items.data[0].amount_total=1);
 await reject(()=>items.has_more=true);
 await reject(()=>items.data.push({...items.data[0]}));
+await reject(()=>payment.status='requires_payment_method');
+await reject(()=>payment.livemode=true);
+await reject(()=>payment.amount_received=0);
+await reject(()=>payment.amount=1);
+await reject(()=>payment.currency='eur');
+await reject(()=>payment.metadata.becoming_account_id='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb');
+await reject(()=>payment.metadata.becoming_plan='monthly');
 fixture('monthly');
 current.subscription='sub_bad';
 await assert.rejects(()=>verify({sessionId:sid,expectedUserId:user}));
