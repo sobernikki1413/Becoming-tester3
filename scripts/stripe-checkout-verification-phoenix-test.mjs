@@ -15,7 +15,8 @@ function fixture(plan){
   currency:'usd',client_reference_id:user,
   metadata:{becoming_plan:plan,becoming_account_id:user},
   mode:monthly?'subscription':'payment',amount_total:amount,
-  subscription:monthly?'sub_synthetic':null};
+  subscription:monthly?'sub_synthetic':null,
+  payment_intent:monthly?null:'pi_synthetic123'};
  items={has_more:false,data:[{price:{id:monthly?
   'price_1UngymJ8wZEvAppjUx7el9ZO':'price_1UngyoJ8wZEvAppjWuM4KGXy'},
   quantity:1,amount_total:amount}]};
@@ -28,6 +29,7 @@ fixture('annual');
 result=await verify({sessionId:sid,expectedUserId:user});
 assert.equal(result.plan,'annual');assert.equal(result.subscriptionId,null);
 assert.equal(result.entitlementGranted,false);
+assert.equal(result.paymentIntentId,'pi_synthetic123');
 async function reject(edit){
  fixture('annual');edit();
  await assert.rejects(()=>verify({sessionId:sid,expectedUserId:user}));
@@ -40,11 +42,16 @@ await reject(()=>current.amount_total=1);
 await reject(()=>current.metadata.becoming_account_id='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb');
 await reject(()=>current.mode='subscription');
 await reject(()=>current.subscription='sub_illegal');
+await reject(()=>current.payment_intent=null);
+await reject(()=>current.payment_intent='pi_bad');
 await reject(()=>items.data[0].price.id='price_1Ulsd0J8wZEvAppjwv5meBPa');
 await reject(()=>items.data[0].quantity=2);
 await reject(()=>items.data[0].amount_total=1);
 await reject(()=>items.has_more=true);
 await reject(()=>items.data.push({...items.data[0]}));
+fixture('monthly');
+current.subscription='sub_bad';
+await assert.rejects(()=>verify({sessionId:sid,expectedUserId:user}));
 fixture('annual');
 const before=reads;
 await assert.rejects(()=>verify({sessionId:'cs_live_fake123',expectedUserId:user}));
