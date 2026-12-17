@@ -37,3 +37,12 @@ Live database function definitions inspected:
 5. Re-run advisors after any deliberate changes.
 
 **Result:** no obvious unrestricted personal-record RLS policies or public views found in this read-only inspection. This is **not** a penetration test, production security certification, or end-to-end privacy acceptance. No security configuration was changed.
+
+
+## Live deny-path execution — synthetic identities (2026-12-16)
+
+A read-only transaction in Phoenix Test was executed twice under `SET LOCAL ROLE authenticated` using two distinct, **fictional JWT subject UUIDs**. Each role-scoped query returned zero visible rows from `recovery_records`, `member_profiles`, `becoming_memberships`, and `becoming_payment_requests`. Only aggregate counts were returned; no personal data, records, or UUIDs from established users were retrieved. Each transaction was rolled back.
+
+A separate read-only transaction set a fictional authenticated non-admin subject and called `becoming_admin_summary()` inside an exception-handling test. It raised SQLSTATE `42501` (insufficient privilege), as expected. The transaction was rolled back.
+
+**Scope limit:** These are useful real-database negative-access checks, but synthetic subjects had no seeded positive records. They do **not** establish that genuine verified-email users can access their own rows while being blocked from each other's, nor do they exercise authenticated API tokens or device cache/deletion behavior. The two-disposable-account end-to-end acceptance test remains **open**.
