@@ -23,7 +23,7 @@ export function createPhoenixVerifiedReconciler({
   const premium=reconcileVerifiedPremium({userId,now:timestamp,monthly,annualEvents});
   const annual=summarizeVerifiedLedger(annualEvents,{userId,now:timestamp});
   const snapshot=Object.freeze({
-   userId,monthlyUntil:premium.monthlyActive?premium.monthlyUntil:null,
+   userId,monthlyUntil:premium.monthlyActive?monthly.premiumUntil:null,
    annualUntil:annual.premiumActive?annual.premiumUntil:null,verifiedAt:timestamp
   });
   if(writeVerifiedSnapshot===null)
