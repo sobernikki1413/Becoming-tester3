@@ -17,6 +17,8 @@ export async function inspectSignedRevenueCatRequest({
  const length=Number(request.headers.get('content-length')||0);
  if(!Number.isFinite(length)||length<0||length>131072)return new Response('Payload too large',{status:413});
  let body;try{body=new Uint8Array(await request.arrayBuffer())}catch{return new Response('Cannot read request',{status:400})}
+ // Content-Length is optional and can be falsified; enforce the actual read size.
+ if(body.byteLength>131072)return new Response('Payload too large',{status:413});
  let event;
  try{
   event=await verifyRevenueCatWebhook({
