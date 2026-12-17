@@ -1,3 +1,5 @@
+> **CURRENT SUBMISSION STATUS — December 17, 2026:** See [`SUBMISSION-CRITICAL-PATH-20261217.md`](SUBMISSION-CRITICAL-PATH-20261217.md) for the authoritative launch blockers and current $6.99/month, $59.99/12-month nonrenewing pricing. This older document retains historical details and must not be used as the current purchase, submission, or production-deployment instructions. No release authorization is implied.
+
 # Becoming — App Store launch readiness (Phoenix Test planning and QA)
 
 Updated: 2026-12-12. **Not a declaration of release readiness.** Only work in `mobile-phoenix-test-20261203` and isolated Phoenix Test resources unless the owner expressly authorizes deployment. Live website, live Stripe, production Supabase and real members are out of scope.
