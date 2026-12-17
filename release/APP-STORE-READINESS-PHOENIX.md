@@ -2,6 +2,8 @@
 
 Updated: 2026-12-12. **Not a declaration of release readiness.** Only work in `mobile-phoenix-test-20261203` and isolated Phoenix Test resources unless the owner expressly authorizes deployment. Live website, live Stripe, production Supabase and real members are out of scope.
 
+> **Current pricing supersession — 2026-12-16:** The historical $4.99 / $39.99 amounts below are obsolete. Current owner-approved direction is **$6.99/month recurring** and **$59.99 one-time for 12 months without renewal**, plus applicable sales tax at checkout where legally required. The Phoenix Test configuration and pricing checks reflect these amounts. No purchase is enabled and real provider products have not been created. This older audit section is retained as historical context, not a current launch plan.
+
 ## Owner's goal
 Prepare a functioning release-quality iOS app, Android app and website so that the remaining owner steps are developer-account enrollment/payment, identity and business verification, required store testing, and final review/submission. Store approval cannot be guaranteed, and store-related tasks cannot all be completed before developer accounts exist.
 
