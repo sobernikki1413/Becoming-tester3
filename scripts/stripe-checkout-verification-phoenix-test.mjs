@@ -1,0 +1,53 @@
+import assert from 'node:assert/strict';
+import {createPhoenixCheckoutVerifier} from '../membership/stripe-checkout-verification-phoenix.mjs';
+const user='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+const sid='cs_test_synthetic123';
+let current,items,reads=0;
+const stripe={checkout:{sessions:{
+ retrieve:async id=>{reads++;assert.equal(id,sid);return current},
+ listLineItems:async id=>{assert.equal(id,sid);return items}
+}}};
+const verify=createPhoenixCheckoutVerifier({stripe});
+function fixture(plan){
+ const monthly=plan==='monthly';
+ const amount=monthly?699:5999;
+ current={id:sid,livemode:false,status:'complete',payment_status:'paid',
+  currency:'usd',client_reference_id:user,
+  metadata:{becoming_plan:plan,becoming_account_id:user},
+  mode:monthly?'subscription':'payment',amount_total:amount,
+  subscription:monthly?'sub_synthetic':null};
+ items={has_more:false,data:[{price:{id:monthly?
+  'price_1UngymJ8wZEvAppjUx7el9ZO':'price_1UngyoJ8wZEvAppjWuM4KGXy'},
+  quantity:1,amount_total:amount}]};
+}
+fixture('monthly');
+let result=await verify({sessionId:sid,expectedUserId:user});
+assert.equal(result.verifiedPayment,true);assert.equal(result.entitlementGranted,false);
+assert.equal(result.subscriptionId,'sub_synthetic');
+fixture('annual');
+result=await verify({sessionId:sid,expectedUserId:user});
+assert.equal(result.plan,'annual');assert.equal(result.subscriptionId,null);
+assert.equal(result.entitlementGranted,false);
+async function reject(edit){
+ fixture('annual');edit();
+ await assert.rejects(()=>verify({sessionId:sid,expectedUserId:user}));
+}
+await reject(()=>current.livemode=true);
+await reject(()=>current.payment_status='unpaid');
+await reject(()=>current.status='open');
+await reject(()=>current.currency='eur');
+await reject(()=>current.amount_total=1);
+await reject(()=>current.metadata.becoming_account_id='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb');
+await reject(()=>current.mode='subscription');
+await reject(()=>current.subscription='sub_illegal');
+await reject(()=>items.data[0].price.id='price_1Ulsd0J8wZEvAppjwv5meBPa');
+await reject(()=>items.data[0].quantity=2);
+await reject(()=>items.data[0].amount_total=1);
+await reject(()=>items.has_more=true);
+await reject(()=>items.data.push({...items.data[0]}));
+fixture('annual');
+const before=reads;
+await assert.rejects(()=>verify({sessionId:'cs_live_fake123',expectedUserId:user}));
+await assert.rejects(()=>verify({sessionId:sid,expectedUserId:'bad'}));
+assert.equal(reads,before,'Untrusted IDs must never query Stripe');
+console.log('PASS: synthetic paid Checkout evidence, monthly/annual separation, account/price/amount checks, unpaid/replay-prone claims denied; no entitlement granted or payments.');
