@@ -13,6 +13,18 @@ const a=annual('a',t), m=monthly('m',t,'2030-02-15T12:00:00Z');
 assert.equal(calc([a], '2031-01-15T11:59:59Z').premiumActive,true);
 assert.equal(calc([a], '2031-01-15T12:00:00Z').premiumActive,false);
 assert.equal(calc([a,a]).uniqueTransactions,1);
+// Two delivery IDs for one payment are a single 12-month purchase.
+const retry={...a,id:'event-a-retry'};
+assert.equal(calc([a,retry],'2031-01-01T00:00:00Z').premiumUntil,
+ '2031-01-15T12:00:00.000Z');
+assert.equal(calc([a,retry]).uniqueTransactions,1);
+assert.equal(calc([retry,a]).uniqueTransactions,1);
+assert.equal(calc([a,retry,refund(a)]).premiumActive,false);
+assert.throws(()=>calc([a,{...retry,amountCents:699}]),/Amount|mismatched/);
+assert.throws(()=>calc([a,{...retry,purchasedAt:'2030-01-16T12:00:00Z'}]),/mismatched/);
+assert.throws(()=>calc([a,{...retry,kind:'monthly',providerEndsAt:'2030-02-15T12:00:00Z',amountCents:699}]),/mismatched/);
+assert.throws(()=>calc([a,{...refund(a),kind:'monthly'}]),/kind mismatch/);
+assert.throws(()=>calc([refund(a),{...a,kind:'monthly',providerEndsAt:'2030-02-15T12:00:00Z',amountCents:699}]),/kind mismatch/);
 assert.equal(calc([m], '2030-02-15T12:00:00Z').premiumActive,false);
 assert.equal(calc([m], '2030-02-15T11:59:59Z').premiumActive,true);
 assert.equal(calc([m,refund(m)],t).premiumActive,false);
