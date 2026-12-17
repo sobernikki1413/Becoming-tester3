@@ -30,7 +30,7 @@ The app is intended to offer settings to access, export, and delete personal rec
 [VERIFY the intended minimum age and age-gating requirements before publishing.]
 
 ## Changes and questions
-If this policy changes, we will publish the updated date and content. [ADD verified public support contact and valid privacy requests contact.]
+If this policy changes, we will publish the updated date and content. Support, privacy, and account-deletion requests: nikkisober1413@gmail.com (owner-selected for public use; confirm inbox access and response workflow before publication).
 
 ## Required publication checks
 - Confirm policy operator/legal individual name and whether Moonlit Harbor Studios can be used as public developer label.
