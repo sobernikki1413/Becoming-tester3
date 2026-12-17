@@ -28,7 +28,7 @@ export function addUtcMonths(timestamp, months) {
 export function summarizeVerifiedLedger(events, {userId, now}) {
   assert(validUuid(userId) && validIso(now), 'Invalid account or calculation time');
   assert(Array.isArray(events) && events.length <= 10000, 'Invalid or excessive billing records');
-  const eventIds = new Map(), purchased = new Map(), refunded = new Set();
+  const eventIds = new Map(), purchased = new Map(), refunded = new Map();
   for (const e of events) {
     assert(e && typeof e.id === 'string' && e.id.length > 0 && e.id.length < 256, 'Invalid event ID');
     assert(e.userId === userId, 'Cross-account billing event rejected');
@@ -38,15 +38,34 @@ export function summarizeVerifiedLedger(events, {userId, now}) {
     const signature=JSON.stringify(e);
     if (eventIds.has(e.id)) { assert(eventIds.get(e.id) === signature, 'Conflicting duplicate event ID'); continue; }
     eventIds.set(e.id,signature);
-    if (e.type === 'refund') { refunded.add(e.transactionId); continue; }
+    if (e.type === 'refund') {
+      // Duplicate refund delivery is fine; contradictory plan/type for the
+      // same transaction must fail, even when refund arrives before purchase.
+      if(refunded.has(e.transactionId))
+        assert(refunded.get(e.transactionId)===e.kind,'Conflicting refund for transaction');
+      refunded.set(e.transactionId,e.kind);
+      continue;
+    }
     assert(e.amountCents === (e.kind === 'monthly' ? 699 : 5999), 'Amount does not match Phoenix plan');
     if (e.kind === 'monthly') assert(validIso(e.providerEndsAt) && ms(e.providerEndsAt) > ms(e.purchasedAt), 'Verified monthly expiration required');
     else assert(e.providerEndsAt === undefined || e.providerEndsAt === null, 'Annual pass cannot have provider auto-renewal term');
     if (purchased.has(e.transactionId)) {
-      assert(JSON.stringify(purchased.get(e.transactionId)) === JSON.stringify(e), 'Duplicate transaction with mismatched details');
+      // Providers may retry a purchase with a different event ID. Compare
+      // financial facts, not delivery/event identity, to prevent extra terms.
+      const prior=purchased.get(e.transactionId);
+      const details=x=>JSON.stringify({
+        userId:x.userId,transactionId:x.transactionId,kind:x.kind,
+        type:x.type,purchasedAt:x.purchasedAt,
+        providerEndsAt:x.providerEndsAt??null,amountCents:x.amountCents
+      });
+      assert(details(prior)===details(e),'Duplicate transaction with mismatched details');
       continue;
     }
     purchased.set(e.transactionId,e);
+  }
+  for(const [transactionId,kind] of refunded){
+    if(purchased.has(transactionId))
+      assert(purchased.get(transactionId).kind===kind,'Refund purchase kind mismatch');
   }
   let annualUntil=0;
   const intervals=[];
