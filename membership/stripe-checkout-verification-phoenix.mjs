@@ -10,6 +10,7 @@ function check(ok,message){if(!ok)throw Error(message)}
 export function createPhoenixCheckoutVerifier({stripe}){
  check(typeof stripe?.checkout?.sessions?.retrieve==='function','Trusted Stripe session reader required');
  check(typeof stripe?.checkout?.sessions?.listLineItems==='function','Trusted Stripe line item reader required');
+ check(typeof stripe?.paymentIntents?.retrieve==='function','Trusted Stripe payment intent reader required');
  return async function verify({sessionId,expectedUserId}){
   check(typeof sessionId==='string'&&/^cs_test_[A-Za-z0-9_]{6,200}$/.test(sessionId),
    'Only sandbox session identifiers accepted');
@@ -40,11 +41,21 @@ export function createPhoenixCheckoutVerifier({stripe}){
   const item=items.data[0];
   check(item?.price?.id===spec.price&&item.quantity===1&&item.amount_total===spec.amount,
    'Unapproved price, quantity or amount');
+  // Independently re-read the annual underlying payment. A completed Checkout
+  // alone cannot establish a safe, nonrefunded entitlement.
+  if(plan==='annual'){
+   const pi=await stripe.paymentIntents.retrieve(s.payment_intent);
+   check(pi?.id===s.payment_intent&&pi.livemode===false,'Invalid or live payment intent');
+   check(pi.status==='succeeded'&&pi.currency==='usd'&&pi.amount===spec.amount
+    &&pi.amount_received===spec.amount,'Annual payment not fully received');
+   check(pi.metadata?.becoming_account_id===expectedUserId
+    &&pi.metadata?.becoming_plan==='annual','Annual payment account/plan mismatch');
+  }
   return Object.freeze({
    source:'stripe_sandbox_checkout',sessionId,userId:expectedUserId,plan,
-   // A monthly session requires a separate provider subscription status read
-   // before granting access. Annual purchase requires an idempotent ledger
-   // write plus validated 12-month expiration before granting access.
+   // Monthly requires independent paid-through subscription verification.
+   // Annual still requires verified refund status, idempotent storage and
+   // an enforced 12-month expiration before any entitlement can be granted.
    subscriptionId:plan==='monthly'?s.subscription:null,
    // Retain a stable provider reference for downstream idempotency checks.
    paymentIntentId:plan==='annual'?s.payment_intent:null,
