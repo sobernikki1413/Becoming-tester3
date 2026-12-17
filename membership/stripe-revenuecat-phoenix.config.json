@@ -14,7 +14,7 @@
       "period": "monthly",
       "amountCents": 699,
       "productId": "becoming_monthly",
-      "stripePriceId": null,
+      "stripePriceId": "price_1UngymJ8wZEvAppjUx7el9ZO",
       "revenueCatProductId": null,
       "purchaseKind": "subscription",
       "autoRenew": true,
@@ -27,7 +27,7 @@
       "period": "annual",
       "amountCents": 5999,
       "productId": "becoming_annual",
-      "stripePriceId": null,
+      "stripePriceId": "price_1UngyoJ8wZEvAppjWuM4KGXy",
       "revenueCatProductId": null,
       "purchaseKind": "one_time",
       "autoRenew": false,
@@ -36,7 +36,7 @@
       "entitlementMode": "backend_expiring_prepay"
     }
   ],
-  "notes": "Approved Dec 16, 2026: one Premium membership, $6.99 monthly recurring or $59.99 one-time prepaid for 12 months without auto-renewal. Sales-tax handling not yet selected; do not create Stripe prices or enable checkout before tax decision and end-to-end verification. Inactive older sandbox prices ($3.99/$29.99) must not be reused.",
+  "notes": "Verified Stripe sandbox products and prices created Dec 17, 2026. Checkout, webhooks and purchases remain disabled. Monthly $6.99 recurring and annual $59.99 one-time prepaid; annual expiry must be backend-enforced. Tax registrations are not configured; no real payments until tax compliance review and provider end-to-end verification. Inactive $3.99/$29.99 sandbox prices must not be reused.",
   "sponsorship": {
     "status": "planning_only",
     "donationAmounts": "custom_or_full_annual",
