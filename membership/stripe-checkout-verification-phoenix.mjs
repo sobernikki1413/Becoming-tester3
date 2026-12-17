@@ -11,6 +11,7 @@ export function createPhoenixCheckoutVerifier({stripe}){
  check(typeof stripe?.checkout?.sessions?.retrieve==='function','Trusted Stripe session reader required');
  check(typeof stripe?.checkout?.sessions?.listLineItems==='function','Trusted Stripe line item reader required');
  check(typeof stripe?.paymentIntents?.retrieve==='function','Trusted Stripe payment intent reader required');
+ check(typeof stripe?.charges?.retrieve==='function','Trusted Stripe charge reader required');
  return async function verify({sessionId,expectedUserId}){
   check(typeof sessionId==='string'&&/^cs_test_[A-Za-z0-9_]{6,200}$/.test(sessionId),
    'Only sandbox session identifiers accepted');
@@ -50,6 +51,18 @@ export function createPhoenixCheckoutVerifier({stripe}){
     &&pi.amount_received===spec.amount,'Annual payment not fully received');
    check(pi.metadata?.becoming_account_id===expectedUserId
     &&pi.metadata?.becoming_plan==='annual','Annual payment account/plan mismatch');
+   check(typeof pi.latest_charge==='string'&&/^ch_[A-Za-z0-9_]{6,200}$/.test(pi.latest_charge),
+    'Annual settled charge reference missing');
+   // A successful PaymentIntent can later be refunded or disputed. Reject these
+   // states and require reconciliation on future refund/dispute events too.
+   const charge=await stripe.charges.retrieve(pi.latest_charge);
+   check(charge?.id===pi.latest_charge&&charge.livemode===false
+    &&charge.payment_intent===pi.id,'Invalid or cross-payment Stripe charge');
+   check(charge.paid===true&&charge.status==='succeeded'
+    &&charge.currency==='usd'&&charge.amount===spec.amount,
+    'Unpaid or mismatched annual charge');
+   check(charge.refunded===false&&charge.amount_refunded===0&&charge.disputed===false,
+    'Annual charge refunded or disputed');
   }
   return Object.freeze({
    source:'stripe_sandbox_checkout',sessionId,userId:expectedUserId,plan,
