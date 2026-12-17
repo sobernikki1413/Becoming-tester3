@@ -29,9 +29,26 @@ assert.equal((await call({body:{plan:'annual',userId:'attacker'}})).status,400);
 assert.equal((await call({body:{plan:'supporter'}})).status,400);
 assert.equal((await call({body:{plan:699}})).status,400);
 assert.equal((await call({method:'GET'})).status,405);
+const preflight=(headers)=>handler(new Request('https://api.test.invalid/checkout',{
+ method:'OPTIONS',headers:{
+  Origin:origin,'Access-Control-Request-Method':'POST',
+  'Access-Control-Request-Headers':'authorization, content-type',...headers
+ }}));
+res=await preflight();
+assert.equal(res.status,204);
+assert.equal(res.headers.get('access-control-allow-origin'),origin);
+assert.equal(res.headers.get('access-control-allow-methods'),'POST');
+assert.match(res.headers.get('access-control-allow-headers'),/Authorization/);
+assert.equal((await preflight({'Access-Control-Request-Method':'DELETE'})).status,403);
+assert.equal((await preflight({'Access-Control-Request-Headers':'authorization, x-secret'})).status,403);
+assert.equal((await preflight({Origin:'https://evil.example'})).status,403);
+assert.equal((await handler(new Request('https://api.test.invalid/checkout',{
+ method:'POST',headers:{Origin:origin,Authorization:'Bearer valid.signed.mock.token',
+  'Content-Type':'text/plain'},body:JSON.stringify({plan:'monthly'})
+}))).status,415);
 assert.equal(checkouts.length,before,'Rejected requests must never create checkout');
 const failed=createPhoenixCheckoutHttpHandler({webOrigin:origin,authenticateBearer:async()=>({id:user}),createCheckout:async()=>{throw Error('Stripe unavailable')}});
 const req=new Request('https://api.test.invalid/checkout',{method:'POST',headers:{Origin:origin,Authorization:'Bearer valid.signed.mock.token'},body:JSON.stringify({plan:'monthly'})});
 res=await failed(req);assert.equal(res.status,503);
 assert.equal((await res.json()).error,'Checkout unavailable');
-console.log('PASS: website checkout endpoint verifies identity and origin, uses server plans, rejects tampering, handles Stripe failures. No real payments.');
+console.log('PASS: website checkout endpoint verifies identity and origin, uses server plans, rejects tampering, handles trusted browser preflight and Stripe failures. No real payments.');
