@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "productionBackendAudited": false,
+  "productionAccountDeletionVerified": false,
+  "realDeviceAndroidPassed": false,
+  "realDeviceIosPassed": false,
+  "nativeBillingSandboxVerified": false,
+  "privacyPolicyUrl": null,
+  "accountDeletionUrl": null,
+  "supportUrl": null,
+  "privacyDisclosuresReviewed": false,
+  "appStoreListingApproved": false,
+  "googlePlayListingApproved": false,
+  "ownerReleaseApproved": false
+}
