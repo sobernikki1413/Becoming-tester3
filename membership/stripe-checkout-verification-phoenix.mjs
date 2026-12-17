@@ -26,9 +26,14 @@ export function createPhoenixCheckoutVerifier({stripe}){
   const spec=expected[plan];
   check(s.mode===spec.mode,'Unexpected billing mode');
   check(s.amount_total===spec.amount,'Unexpected paid amount');
-  if(plan==='annual')check(s.subscription===null,'Annual pass must not create a subscription');
-  else check(typeof s.subscription==='string'&&s.subscription.startsWith('sub_'),
-   'Monthly subscription reference missing');
+  if(plan==='annual'){
+   check(s.subscription===null,'Annual pass must not create a subscription');
+   check(typeof s.payment_intent==='string'&&/^pi_[A-Za-z0-9_]{6,200}$/.test(s.payment_intent),
+    'Verified annual payment reference missing');
+  }else{
+   check(typeof s.subscription==='string'&&/^sub_[A-Za-z0-9_]{6,200}$/.test(s.subscription),
+    'Monthly subscription reference missing');
+  }
   const items=await stripe.checkout.sessions.listLineItems(sessionId,{limit:10});
   check(items?.has_more===false&&Array.isArray(items.data)&&items.data.length===1,
    'Exactly one complete line item required');
@@ -41,6 +46,8 @@ export function createPhoenixCheckoutVerifier({stripe}){
    // before granting access. Annual purchase requires an idempotent ledger
    // write plus validated 12-month expiration before granting access.
    subscriptionId:plan==='monthly'?s.subscription:null,
+   // Retain a stable provider reference for downstream idempotency checks.
+   paymentIntentId:plan==='annual'?s.payment_intent:null,
    amountCents:spec.amount,verifiedPayment:true,entitlementGranted:false
   });
  };
