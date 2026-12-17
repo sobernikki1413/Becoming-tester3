@@ -43,6 +43,9 @@ for(const change of [
  x=>x.products[1].accessMonths=999,
  x=>x.products[1].purchaseKind='subscription',
  x=>x.products[0].stripePriceId=x.products[1].stripePriceId,
+ x=>x.products[0].stripePriceId='price_1UlsZDJ8wZEvAppjm3iYD58E', // retired sandbox plan
+ x=>x.products[1].stripePriceId='price_1Ulsd0J8wZEvAppjwv5meBPa', // retired sandbox plan
+ x=>x.products[1].stripePriceId='price_UnknownAccount123456789',
  x=>x.products.push(structuredClone(x.products[0])),
  x=>x.environment='production'
 ]){
