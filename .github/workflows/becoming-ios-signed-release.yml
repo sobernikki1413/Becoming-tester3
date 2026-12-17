@@ -1,0 +1,112 @@
+name: Becoming iOS Signed Release (manual only)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  archive-ios:
+    if: github.ref == 'refs/heads/mobile-phoenix-test-20261203'
+    runs-on: macos-15
+    timeout-minutes: 50
+    environment: ios-release
+    steps:
+      - name: Checkout protected release preparation branch
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Block Phoenix Test config and unverified production services
+        run: |
+          node scripts/check-production-readiness.mjs
+          test -f scripts/build-verified-production-web.mjs || {
+            echo "::error::Verified production web builder is missing."
+            exit 1
+          }
+      - name: Check Apple account credentials exist
+        env:
+          TEAM_ID: ${{ secrets.BECOMING_APPLE_TEAM_ID }}
+          KEY_ID: ${{ secrets.BECOMING_APPSTORE_KEY_ID }}
+          ISSUER_ID: ${{ secrets.BECOMING_APPSTORE_ISSUER_ID }}
+          API_PRIVATE_KEY: ${{ secrets.BECOMING_APPSTORE_API_KEY_P8 }}
+        run: |
+          test -n "$TEAM_ID" && test -n "$KEY_ID" && test -n "$ISSUER_ID" && test -n "$API_PRIVATE_KEY" || {
+            echo "::error::Apple Developer enrollment and protected Apple signing credentials are required."
+            exit 1
+          }
+          [[ "$TEAM_ID" =~ ^[A-Za-z0-9]{10}$ ]] || exit 1
+          [[ "$KEY_ID" =~ ^[A-Za-z0-9]{10}$ ]] || exit 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install dependencies and run release QA
+        run: |
+          npm ci --no-audit --no-fund
+          npm run test:preflight
+      - name: Build independently verified production web app
+        run: |
+          npm run prepare:production
+          cp capacitor.production.config.json capacitor.config.json
+          npx cap add ios
+      - name: Sign and archive with Apple Developer authorization
+        env:
+          TEAM_ID: ${{ secrets.BECOMING_APPLE_TEAM_ID }}
+          KEY_ID: ${{ secrets.BECOMING_APPSTORE_KEY_ID }}
+          ISSUER_ID: ${{ secrets.BECOMING_APPSTORE_ISSUER_ID }}
+          API_PRIVATE_KEY: ${{ secrets.BECOMING_APPSTORE_API_KEY_P8 }}
+        run: |
+          set -euo pipefail
+          umask 077
+          key_dir="$RUNNER_TEMP/apple-api"
+          mkdir -p "$key_dir"
+          key_path="$key_dir/AuthKey_${KEY_ID}.p8"
+          cleanup() { rm -rf "$key_dir"; }
+          trap cleanup EXIT
+          printf '%s' "$API_PRIVATE_KEY" > "$key_path"
+          test -s "$key_path"
+          xcodebuild -version
+          xcodebuild \
+            -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/Becoming.xcarchive" \
+            DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Automatic \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$key_path" \
+            -authenticationKeyID "$KEY_ID" \
+            -authenticationKeyIssuerID "$ISSUER_ID" archive
+          test -d "$RUNNER_TEMP/Becoming.xcarchive"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' \
+            "$RUNNER_TEMP/Becoming.xcarchive/Products/Applications/App.app/Info.plist" \
+            | grep -Fx 'com.moonlitharbor.becoming'
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+          <key>method</key><string>app-store-connect</string>
+          <key>signingStyle</key><string>automatic</string>
+          <key>teamID</key><string>${TEAM_ID}</string>
+          <key>destination</key><string>export</string>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/Becoming.xcarchive" \
+            -exportPath "$RUNNER_TEMP/BecomingExport" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$key_path" \
+            -authenticationKeyID "$KEY_ID" \
+            -authenticationKeyIssuerID "$ISSUER_ID"
+          test -s "$RUNNER_TEMP/BecomingExport/App.ipa"
+      - name: Retain signed IPA privately for authorized review
+        uses: actions/upload-artifact@v4
+        with:
+          name: becoming-ios-signed-ipa
+          path: ${{ runner.temp }}/BecomingExport/App.ipa
+          if-no-files-found: error
+          retention-days: 7
+
+# Manual only; protected environment must require approval.
+# This workflow will deliberately FAIL with Phoenix Test config.
+# It does not deploy services, buy an Apple enrollment, upload to TestFlight,
+# or submit the app. Apple team credentials go in protected GitHub secrets only.
