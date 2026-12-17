@@ -14,7 +14,27 @@ export function createPhoenixCheckoutHttpHandler({
  return async function handle(request){
   if(!(request instanceof Request))throw Error('HTTP request required');
   if(request.headers.get('origin')!==webOrigin)return response(403,{error:'Origin not allowed'});
+  // A cross-origin browser must preflight Authorization + JSON before POST.
+  // Only grant preflight to our exact trusted web origin and expected headers.
+  if(request.method==='OPTIONS'){
+   const method=request.headers.get('access-control-request-method');
+   const requested=(request.headers.get('access-control-request-headers')||'')
+     .split(',').map(s=>s.trim().toLowerCase()).filter(Boolean);
+   if(method!=='POST'||requested.length===0||
+      requested.some(h=>!['authorization','content-type'].includes(h)))
+    return response(403,{error:'Preflight not allowed'});
+   return new Response(null,{status:204,headers:{
+    'Access-Control-Allow-Origin':webOrigin,
+    'Access-Control-Allow-Methods':'POST',
+    'Access-Control-Allow-Headers':'Authorization, Content-Type',
+    'Access-Control-Max-Age':'300',
+    'Vary':'Origin, Access-Control-Request-Method, Access-Control-Request-Headers',
+    'Cache-Control':'no-store'
+   }});
+  }
   if(request.method!=='POST')return response(405,{error:'POST required'});
+  if(!(request.headers.get('content-type')||'').toLowerCase().startsWith('application/json'))
+   return response(415,{error:'JSON required'});
   const token=request.headers.get('authorization')||'';
   if(!/^Bearer [A-Za-z0-9._~-]{12,}$/.test(token))return response(401,{error:'Authentication required'});
   let member;
