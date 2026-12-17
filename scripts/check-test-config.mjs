@@ -89,5 +89,8 @@ assert.match(html,/\.becoming-plan-options\{display:grid;grid-template-columns:m
 assert.equal(html.includes('<table class="membership-pricing"'),false,'Cramped three-column pricing table must not be rendered');
 assert.equal(html.includes('previewBecomingTier('),false,'Old three-tier preview must not be callable');
 
+assert.match(html, /id="becoming-support-contact"/, 'More must include the approved support contact');
+assert.match(html, /href="mailto:nikkisober1413@gmail\.com\?subject=Becoming%20support%20request"/, 'Support link must use the owner-approved email');
+assert.match(html, /This inbox is not an emergency service or monitored 24\/7/, 'Support must not be represented as an emergency service');
 console.log('PASS: Phoenix Test backend, registration guards, and Capacitor configuration.');
 console.log('NOTE: These are static checks only. Email sign-up and native device functionality remain untested.');
