@@ -9,7 +9,9 @@ for(const item of cfg.products){
  const key=item.period;assert.equal(item.tier,'standard','No separate pricing tiers');
  assert.equal(seen.has(key),false,'Duplicate '+key);seen.add(key);
  assert.equal(item.amountCents,expected[key],'Wrong price '+key);
- assert.equal(item.stripePriceId,null);assert.equal(item.revenueCatProductId,null);
+ const verifiedIds={monthly:'price_1UngymJ8wZEvAppjUx7el9ZO',annual:'price_1UngyoJ8wZEvAppjWuM4KGXy'};
+ assert.equal(item.stripePriceId,verifiedIds[key],'Must use approved sandbox Price ID');
+ assert.equal(item.revenueCatProductId,null,'RevenueCat product not yet confirmed');
  if(key==='monthly'){
   assert.equal(item.purchaseKind,'subscription');assert.equal(item.autoRenew,true);
   assert.equal(item.billingInterval,'month');assert.equal(item.accessMonths,null);
@@ -31,4 +33,4 @@ assert.equal(cfg.revenueCatTestStore?.annualEntitlementAttached,false,'Annual on
 assert.equal(cfg.revenueCatTestStore?.sdkIntegrationEnabled,false,'Never imply RevenueCat SDK is wired before implementation');
 assert.equal(cfg.revenueCatTestStore?.purchasesEnabled,false,'Test checkout must remain disabled until implementation and QA');
 assert.equal(cfg.sponsorship.checkoutEnabled,false);
-console.log('PASS: two proposed prices: $6.99 monthly and $59.99 annual one-time, no checkout or sponsorship purchases.');
+console.log('PASS: two verified sandbox prices: $6.99 monthly and $59.99 annual one-time, no checkout or sponsorship purchases.');
