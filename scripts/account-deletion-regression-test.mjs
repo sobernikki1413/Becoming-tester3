@@ -37,6 +37,10 @@ assert.match(migration, /status='approved'.*reviewed_at is not null/, 'Approved 
 assert.match(deletionPage, /More → Account → Delete account/, 'Deletion instructions must identify in-app route');
 assert.match(deletionPage, /Uninstalling the app alone does not delete an online account/, 'Deletion page must warn about uninstalling');
 assert.match(deletionPage, /must be verified/, 'Unverified data-retention claims must remain qualified');
+assert.match(deletionPage, /Request deletion if you cannot access the app/, 'Web deletion instructions must offer an outside-app request route');
+assert.match(deletionPage, /mailto:nikkisober1413@gmail\\.com\\?subject=Becoming%20account%20deletion%20request/, 'External deletion-request link must use owner-approved address');
+assert.match(deletionPage, /verify your authority to delete the account/, 'Support must verify requester before deleting');
+assert.match(deletionPage, /Do not email passwords/, 'Delete requests must not ask for passwords or private recovery records');
 
 console.log('PASS: account-deletion UI, server authentication, FK migration and public-page draft static checks.');
-console.log('LIVE VERIFIED 2026-12-16: disposable account deletion returned HTTP 200 and no account-linked database records remained. NOT TESTED: independent device storage inspection, other devices, retained backups or purchases.');
+console.log('NOT CERTIFIED: live password-confirmed deletion and data erasure need independently documented acceptance evidence; device storage, backups and provider billing records remain unverified.');
