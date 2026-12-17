@@ -1,3 +1,5 @@
+> **CURRENT SUBMISSION STATUS — December 17, 2026:** See [`SUBMISSION-CRITICAL-PATH-20261217.md`](SUBMISSION-CRITICAL-PATH-20261217.md) for the authoritative launch blockers and current $6.99/month, $59.99/12-month nonrenewing pricing. This older document retains historical details and must not be used as the current purchase, submission, or production-deployment instructions. No release authorization is implied.
+
 # Becoming — store submission handoff pack
 Prepared 2026-12-16. Draft only; not an assertion that Becoming is approved for submission.
 
