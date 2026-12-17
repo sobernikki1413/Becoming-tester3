@@ -10,7 +10,7 @@ Status: internal draft only. Updated 2026-12-16. Phoenix Test branch; nothing pu
 - `release/STORE-SUBMISSION-HANDOFF-20261216.md` lists publicly accessible HTTPS privacy-policy and account-deletion pages as submission requirements.
 
 ## Blocking before publication — verification work
-1. Confirm the public-facing operator / developer identity and the verified support/privacy contact. Do not invent an email address, company registration, or legal name.
+1. Confirm the public-facing operator / developer identity. The owner chose **nikkisober1413@gmail.com** for public support, privacy, and deletion requests. Confirm inbox control, monitoring, and request-handling workflow before publication; do not invent company registration or legal name.
 2. Confirm exact production data collection and processing, including signed-in account identifiers, private recovery records, device/local data, analytics if any, and payment SDK data once enabled; match Google Play Data safety and Apple privacy disclosures.
 3. Verify production third-party processors, access controls, backups, retention periods, and legal exceptions. Do not promise absolute deletion or zero third-party sharing without evidence.
 4. Finish end-to-end deletion test **only with a disposable verified-email Phoenix Test account**, ensure one account's data are deleted while another's survive, and confirm what persists in financial audit and third-party services. Do not delete established tester accounts.
@@ -18,7 +18,7 @@ Status: internal draft only. Updated 2026-12-16. Phoenix Test branch; nothing pu
 6. Verify live HTTPS URLs, mobile app navigation to policies, site accessibility, and date/version before obtaining owner sign-off. **Do not merge, publish, or submit this draft automatically.**
 
 ## Owner decisions still needed (not required to continue safe development)
-- Which operational support contact will receive member/privacy/deletion requests.
+- Support contact selected: **nikkisober1413@gmail.com**; operational verification still pending.
 - Whether public developer labeling and policy operator name may use Moonlit Harbor Studios before formal business registration, subject to the store's identity requirements.
 
 No live website changes, legal filings, account purchases, taxes, or payment activation are authorized by this readiness document.
