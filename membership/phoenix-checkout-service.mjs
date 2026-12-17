@@ -4,9 +4,13 @@
 import {createPhoenixWebCheckout} from './stripe-web-checkout-phoenix.mjs';
 import {createPhoenixCheckoutHttpHandler} from './stripe-web-checkout-http-phoenix.mjs';
 
+// Verified IDs belong ONLY to the dedicated Becoming Stripe sandbox.
+// A valid-looking price_ ID alone cannot distinguish a different or live account.
 const approved={
- monthly:{amountCents:699,purchaseKind:'subscription',autoRenew:true,billingInterval:'month'},
- annual:{amountCents:5999,purchaseKind:'one_time',autoRenew:false,accessMonths:12}
+ monthly:{amountCents:699,purchaseKind:'subscription',autoRenew:true,billingInterval:'month',
+  stripePriceId:'price_1UngymJ8wZEvAppjUx7el9ZO'},
+ annual:{amountCents:5999,purchaseKind:'one_time',autoRenew:false,accessMonths:12,
+  stripePriceId:'price_1UngyoJ8wZEvAppjWuM4KGXy'}
 };
 function assert(ok,msg){if(!ok)throw Error(msg)}
 export function createPhoenixCheckoutService({catalog,stripe,authenticateBearer,webOrigin}){
