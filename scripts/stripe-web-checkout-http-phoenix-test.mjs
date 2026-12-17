@@ -48,7 +48,7 @@ assert.equal((await handler(new Request('https://api.test.invalid/checkout',{
 }))).status,415);
 assert.equal(checkouts.length,before,'Rejected requests must never create checkout');
 const failed=createPhoenixCheckoutHttpHandler({webOrigin:origin,authenticateBearer:async()=>({id:user}),createCheckout:async()=>{throw Error('Stripe unavailable')}});
-const req=new Request('https://api.test.invalid/checkout',{method:'POST',headers:{Origin:origin,Authorization:'Bearer valid.signed.mock.token'},body:JSON.stringify({plan:'monthly'})});
+const req=new Request('https://api.test.invalid/checkout',{method:'POST',headers:{Origin:origin,Authorization:'Bearer valid.signed.mock.token','Content-Type':'application/json'},body:JSON.stringify({plan:'monthly'})});
 res=await failed(req);assert.equal(res.status,503);
 assert.equal((await res.json()).error,'Checkout unavailable');
 console.log('PASS: website checkout endpoint verifies identity and origin, uses server plans, rejects tampering, handles trusted browser preflight and Stripe failures. No real payments.');
