@@ -24,6 +24,13 @@ let calls=0;
 const deps={expectedAuthorization:authorization,signingSecret:key,now,cryptoApi:webcrypto,
  readMonthlyStatus:async id=>{assert.equal(id,userId);calls++;return monthly},
  getVerifiedAnnualEvents:async id=>{assert.equal(id,userId);return []}};
+// A missing/forged Content-Length must not bypass the real payload-size guard.
+const oversized=new Request('https://phoenix.invalid/webhook',{method:'POST',headers:{
+ authorization,'x-revenuecat-webhook-signature':'invalid','content-type':'application/json'
+},body:'x'.repeat(131073)});
+let largeResponse=await inspectSignedRevenueCatRequest({request:oversized,...deps});
+assert.equal(largeResponse.status,413);
+assert.equal(calls,0,'Oversized payload must never touch provider/member records');
 let response=await inspectSignedRevenueCatRequest({request:await signedRequest(),...deps});
 assert.equal(response.status,202);assert.equal(calls,1,'Signed event triggers server read');
 response=await inspectSignedRevenueCatRequest({request:await signedRequest({changeAuth:true}),...deps});
