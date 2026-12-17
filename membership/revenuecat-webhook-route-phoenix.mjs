@@ -1,6 +1,7 @@
 // Phoenix Test only. HTTP-boundary adapter: accepts signed RevenueCat sandbox
-// events, re-reads current subscription state, and NEVER writes entitlements.
-// This is not deployed and may not be used as the production payment endpoint.
+// events and re-reads current subscription state. Optional trusted persistence
+// can update the isolated test membership via a verified server-side writer.
+// This is NOT deployed and may not be used as a production payment endpoint.
 import {verifyRevenueCatWebhook} from './revenuecat-webhook-phoenix.mjs';
 import {createPhoenixVerifiedReconciler} from './phoenix-verified-reconciliation-service.mjs';
 
@@ -36,7 +37,7 @@ export async function inspectSignedRevenueCatRequest({
   });
   await reconcile({userId:event.userId,now});
   // NEVER return private account IDs, payment references, or member access to webhook caller.
-  // This writes only a private snapshot; member entitlements are not granted here.
+  // Only an explicitly injected trusted server writer can apply verified access.
   return new Response(null,{status:202});
  }catch{
   // Do not acknowledge transient reconciliation failure: provider retries webhook.
