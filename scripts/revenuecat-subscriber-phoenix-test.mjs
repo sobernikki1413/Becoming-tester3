@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readRevenueCatMonthlyStatus} from '../membership/revenuecat-subscriber-phoenix.mjs';
-const uid='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', key='test_fakeKeyOnlyForSyntheticTests',now=new Date('2030-01-15T12:00:00Z');
+const uid='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', key='sk_SyntheticSecretKeyNeverConnected000001',now=new Date('2030-01-15T12:00:00Z');
 const make=ent=>async(url,options)=>{assert.equal(url,'https://api.revenuecat.com/v1/subscribers/'+uid);assert.equal(options.headers.Authorization,'Bearer '+key);return {ok:true,json:async()=>({subscriber:{entitlements:ent?{becoming_premium:ent}:{}}})}};
 const query=(ent,other={})=>readRevenueCatMonthlyStatus({userId:uid,apiKey:key,fetcher:make(ent),now,...other});
 assert.equal((await query({product_identifier:'becoming_monthly',expires_date:'2030-02-15T00:00:00Z'})).active,true);
@@ -10,6 +10,8 @@ await assert.rejects(()=>query({product_identifier:'becoming_annual',expires_dat
 await assert.rejects(()=>query({product_identifier:'becoming_monthly',expires_date:null}),/Indefinite/);
 await assert.rejects(()=>query({product_identifier:'becoming_monthly',expires_date:'not-a-date'}),/Indefinite/);
 await assert.rejects(()=>readRevenueCatMonthlyStatus({userId:uid,apiKey:key,fetcher:async()=>({ok:false}),now}),/failed/);
+await assert.rejects(()=>readRevenueCatMonthlyStatus({userId:uid,apiKey:'test_public_sdk_key',fetcher:make(null),now}),/secret API key/);
+await assert.rejects(()=>readRevenueCatMonthlyStatus({userId:uid,apiKey:'dk_not_for_v1',fetcher:make(null),now}),/secret API key/);
 await assert.rejects(()=>readRevenueCatMonthlyStatus({userId:'another-user',apiKey:key,fetcher:make(null),now}),/account/);
 assert.equal((await query({product_identifier:'becoming_monthly',expires_date:'2030-02-15T00:00:00Z'})).source,'revenuecat_monthly');
 console.log('PASS: synthetic RevenueCat read-only subscriber reconciliation, expiry, wrong products and fail closed; no network calls.');
